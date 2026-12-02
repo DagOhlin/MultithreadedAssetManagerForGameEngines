@@ -1,27 +1,26 @@
 #pragma once
 
-
 #include <unordered_map>
 
 #include "common.hpp"
 #include "mesh.hpp"
 #include "texture.hpp"
 
+#include "guidGenerator.hpp"
 
 class ResourceManager
 {
-private:
-    /* data */
 public:
-    ResourceManager(/* args */);
+    ResourceManager();
     ~ResourceManager();
 
     void Initialize();
     void ShutDown();
 
-    Texture* LoadTexture(uint32_t GUID);
-    Mesh* LoadMesh(uint32_t GUID);
+    Texture *LoadTexture(GUID guid);
+    Mesh *LoadMesh(GUID guid);
 
-
+private:
+    std::unordered_map<GUID, Mesh *> meshLibrary;
+    std::unordered_map<GUID, Texture *> textureLibrary;
 };
-

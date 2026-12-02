@@ -1,7 +1,6 @@
 #include "resourceManager.hpp"
 
-
-ResourceManager::ResourceManager(/* args */)
+ResourceManager::ResourceManager()
 {
 }
 
@@ -17,7 +16,12 @@ void ResourceManager::ShutDown()
 {
 }
 
-void *ResourceManager::Load(uint32_t GUID)
+Texture *ResourceManager::LoadTexture(GUID guid)
+{
+    return nullptr;
+}
+
+Mesh *ResourceManager::LoadMesh(GUID guid)
 {
     return nullptr;
 }
