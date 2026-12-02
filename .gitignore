@@ -1,0 +1,12 @@
+*
+!headers/
+!sources/
+!headers/*.hpp
+!sources/*.cpp
+!*.pdf
+!*.bat
+!*.sh
+
+!README.md
+!CMakeLists.txt
+!.gitignore
