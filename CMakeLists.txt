@@ -8,19 +8,20 @@ set(NAME AssetManager)
 project(${NAME})
 
 if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Release)
+    set(CMAKE_BUILD_TYPE Debug)
 endif()
 
 include(FetchContent)
 
+set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+
 # --- Get zlib if don't have it
 find_package(ZLIB QUIET)
 
-if(NOT ZLIB_FOUND AND NOT EXISTS "${CMAKE_BINARY_DIR}/_deps/zlib-src/")
+if(NOT ZLIB_FOUND)
     message(STATUS "fetching zlib...")
     set(ZLIB_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-
-    set(FETCHCONTENT_UPDATE_DISCONNECTED ON)
 
     FetchContent_Declare(
         zlib
@@ -53,8 +54,6 @@ set(BUILD_REGRESS OFF CACHE BOOL "" FORCE)
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_DOC OFF CACHE BOOL "" FORCE)
 set(LIBZIP_DO_INSTALL OFF CACHE BOOL "" FORCE)
-
-set(FETCHCONTENT_UPDATE_DISCONNECTED ON)
 
 FetchContent_Declare(
     libzip
