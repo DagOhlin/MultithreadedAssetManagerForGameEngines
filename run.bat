@@ -3,10 +3,10 @@
 set "EXE="
 
 :: Different path for different compiler
-if exist "%~dp0build\memoryManager.exe" (
-    set "EXE=%~dp0build\memoryManager.exe"
-) else if exist "%~dp0build\Debug\MemoryManager.exe" (
-    set "EXE=%~dp0build\Debug\MemoryManager.exe"
+if exist "%~dp0build\assetManager.exe" (
+    set "EXE=%~dp0build\assetManager.exe"
+) else if exist "%~dp0build\Debug\AssetManager.exe" (
+    set "EXE=%~dp0build\Debug\AssetManager.exe"
 )
 
 if not defined EXE (

@@ -6,14 +6,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 EXE=""
 
 # Different paths/casing depending on generator or CMake target name
-if [ -f "$SCRIPT_DIR/build/memoryManager" ]; then
-    EXE="$SCRIPT_DIR/build/memoryManager"
-elif [ -f "$SCRIPT_DIR/build/MemoryManager" ]; then
-    EXE="$SCRIPT_DIR/build/MemoryManager"
-elif [ -f "$SCRIPT_DIR/build/Debug/memoryManager" ]; then
-    EXE="$SCRIPT_DIR/build/Debug/memoryManager"
-elif [ -f "$SCRIPT_DIR/build/Debug/MemoryManager" ]; then
-    EXE="$SCRIPT_DIR/build/Debug/MemoryManager"
+if [ -f "$SCRIPT_DIR/build/assetManager" ]; then
+    EXE="$SCRIPT_DIR/build/assetManager"
+elif [ -f "$SCRIPT_DIR/build/AssetManager" ]; then
+    EXE="$SCRIPT_DIR/build/AssetManager"
+elif [ -f "$SCRIPT_DIR/build/Debug/assetManager" ]; then
+    EXE="$SCRIPT_DIR/build/Debug/assetManager"
+elif [ -f "$SCRIPT_DIR/build/Debug/AssetManager" ]; then
+    EXE="$SCRIPT_DIR/build/Debug/AssetManager"
 fi
 
 if [ -z "$EXE" ]; then

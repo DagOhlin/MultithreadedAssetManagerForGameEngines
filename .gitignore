@@ -1,8 +1,7 @@
 *
-!headers/
-!sources/
 !headers/*.hpp
 !sources/*.cpp
+!packages/**
 !*.pdf
 !*.bat
 !*.sh
