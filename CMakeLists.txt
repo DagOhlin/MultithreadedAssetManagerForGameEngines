@@ -6,6 +6,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+option(ENABLE_IMGUI_DEMO "Include ImGui demo source" ON)
+
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -151,8 +153,13 @@ add_library(imgui STATIC
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
-target_include_directories(imgui PRIVATE ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
-target_link_libraries(imgui PRIVATE SDL3::SDL3 d3d11)
+
+if(ENABLE_IMGUI_DEMO)
+    target_sources(imgui PRIVATE ${imgui_SOURCE_DIR}/imgui_demo.cpp)
+endif()
+
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC SDL3::SDL3 d3d11)
 
 # --- Get SDL if needed
 find_package(SDL3 CONFIG)
@@ -202,4 +209,5 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     OpenAL::OpenAL
     sndfile
     SDL3::SDL3
+    imgui
 )
