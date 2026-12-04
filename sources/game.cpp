@@ -5,9 +5,6 @@
 #include "stackAllocator.hpp"
 #include "timer.hpp"
 
-#include <filesystem>
-#include <zip.h>
-
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
