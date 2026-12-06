@@ -5,8 +5,30 @@
 #include "stackAllocator.hpp"
 #include "timer.hpp"
 
+#include "window.hpp"
+#include "renderer.hpp"
+
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
-    std::cout << "This is game!" << std::endl;
+
+    Window window;
+    window.Initialize();
+
+    Renderer renderer;
+    renderer.Initialize(window);
+
+    // main loop
+    bool running = true;
+    while (running)
+    {
+        running = window.HandleEvents();
+
+        renderer.Render();
+        renderer.Present();
+    }
+
+    // cleanup
+    renderer.Shutdown();
+    window.Shutdown();
 }
