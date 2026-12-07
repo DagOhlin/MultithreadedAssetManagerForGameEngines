@@ -1,22 +1,33 @@
 cmake_minimum_required(VERSION 3.14 FATAL_ERROR)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.18...3.27) # Makes sndfile happy
+
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake")
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+option(ENABLE_IMGUI_DEMO "Include ImGui demo source" ON)
+
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+
 set(NAME AssetManager)
 project(${NAME})
 
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Debug)
-endif()
+message(STATUS "==== If you're building for the first time, it may take several minutes. ====")
 
 include(FetchContent)
 
 set(FETCHCONTENT_UPDATES_DISCONNECTED ON CACHE BOOL "" FORCE)
+set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(FETCHCONTENT_QUIET OFF)
 
-# --- Get zlib if don't have it
+
+# --- Get zlib if don't have it (needed for libzip)
 find_package(ZLIB QUIET)
 
 if(NOT ZLIB_FOUND)
@@ -27,6 +38,7 @@ if(NOT ZLIB_FOUND)
         zlib
         GIT_REPOSITORY https://github.com/madler/zlib
         GIT_TAG        v1.3.1
+        GIT_SHALLOW TRUE
     )
 
     FetchContent_MakeAvailable(zlib)
@@ -49,16 +61,22 @@ endif()
 
 
 # --- Get libzip
-set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(BUILD_REGRESS OFF CACHE BOOL "" FORCE)
-set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_DOC OFF CACHE BOOL "" FORCE)
 set(LIBZIP_DO_INSTALL OFF CACHE BOOL "" FORCE)
+set(ENABLE_BZIP2 OFF CACHE BOOL "" FORCE)
+set(ENABLE_LZMA OFF CACHE BOOL "" FORCE)
+set(ENABLE_ZSTD OFF CACHE BOOL "" FORCE)
+set(ENABLE_OPENSSL OFF CACHE BOOL "" FORCE)
+set(ENABLE_GNUTLS OFF CACHE BOOL "" FORCE)
+set(ENABLE_MBEDTLS OFF CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     libzip
     GIT_REPOSITORY https://github.com/nih-at/libzip/
     GIT_TAG        v1.12.1
+    GIT_SHALLOW TRUE
+    EXCLUDE_FROM_ALL
 )
 
 # fix compile problem for gcc
@@ -67,6 +85,105 @@ if(WIN32 AND CMAKE_C_COMPILER_ID STREQUAL "GNU")
 endif()
 
 FetchContent_MakeAvailable(libzip)
+
+# --- Get DirectX toolkit
+set(BUILD_XAUDIO_WIN10 OFF CACHE BOOL "" FORCE)
+set(BUILD_XAUDIO_WIN8 OFF CACHE BOOL "" FORCE)
+set(BUILD_XAUDIO_REDIST OFF CACHE BOOL "" FORCE)
+set(BUILD_SAMPLE OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  DirectXTK
+  GIT_REPOSITORY https://github.com/microsoft/DirectXTK.git
+  GIT_TAG oct2025
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(DirectXTK)
+
+# --- Get OpenAL
+set(LIBTYPE STATIC CACHE STRING "" FORCE)
+set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_INSTALL OFF CACHE BOOL "" FORCE)
+set(ALSOFT_NO_CONFIG_UTIL ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  OpenAL
+  GIT_REPOSITORY https://github.com/kcat/openal-soft
+  GIT_TAG 1.25.1
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(OpenAL)
+
+# --- Get sndfile
+set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(ENABLE_CPACK OFF CACHE BOOL "" FORCE)
+set(ENABLE_PACKAGE_CONFIG OFF CACHE BOOL "" FORCE)
+set(INSTALL_PKGCONFIG_MODULE OFF CACHE BOOL "" FORCE)
+set(INSTALL_MANPAGES OFF CACHE BOOL "" FORCE)
+set(ENABLE_EXTERNAL_LIBS OFF CACHE BOOL "" FORCE)
+set(ENABLE_MPEG OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  sndfile
+  GIT_REPOSITORY https://github.com/libsndfile/libsndfile.git
+  GIT_TAG 1.2.2
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(sndfile)
+
+# --- Get imgui
+FetchContent_Declare(
+  imgui
+  GIT_REPOSITORY https://github.com/ocornut/imgui.git
+  GIT_TAG v1.93.1
+  GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(imgui)
+
+# # actually nuild imgui as a static library
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_sdl3.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
+
+if(ENABLE_IMGUI_DEMO)
+    target_sources(imgui PRIVATE ${imgui_SOURCE_DIR}/imgui_demo.cpp)
+endif()
+
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC SDL3::SDL3 d3d11)
+
+# --- Get SDL if needed
+find_package(SDL3 CONFIG)
+
+if(NOT SDL3_FOUND)
+    message(STATUS "SDL3 not found, fetching")
+
+    set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+    set(SDL_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_TESTS OFF CACHE BOOL "" FORCE)
+    set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
+    set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
+
+    FetchContent_Declare(
+        SDL3
+        GIT_REPOSITORY https://github.com/libsdl-org/SDL
+        GIT_TAG release-3.4.8
+        GIT_SHALLOW TRUE
+        EXCLUDE_FROM_ALL
+    )
+    FetchContent_MakeAvailable(SDL3)
+endif()
+
 
 # add files
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/sources/*.cpp")
@@ -84,4 +201,13 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     PACKAGE_DIR="${CMAKE_CURRENT_LIST_DIR}/packages/" # adds PACKAGE_DIR as cpp constant
 )
 
-target_link_libraries(${PROJECT_NAME} PRIVATE libzip::zip ZLIB::ZLIB)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    libzip::zip
+    ZLIB::ZLIB
+    d3d11
+    DirectXTK
+    OpenAL::OpenAL
+    sndfile
+    SDL3::SDL3
+    imgui
+)
