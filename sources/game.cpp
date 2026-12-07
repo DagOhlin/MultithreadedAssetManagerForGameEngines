@@ -7,6 +7,7 @@
 
 #include "window.hpp"
 #include "renderer.hpp"
+#include "audioManager.hpp"
 
 void Game::Run()
 {
@@ -18,6 +19,12 @@ void Game::Run()
     Renderer renderer;
     renderer.Initialize(window);
 
+    AudioManager audioManager;
+    audioManager.Initialize();
+    auto musicPath = (std::filesystem::path(PACKAGE_DIR) / "LethalContact.wav").string();
+    MusicTrack* music = audioManager.LoadMusicTrack(musicPath);
+    music->Play();
+
     // main loop
     bool running = true;
     while (running)
@@ -26,6 +33,8 @@ void Game::Run()
 
         renderer.Render();
         renderer.Present();
+
+        audioManager.Update();
     }
 
     // cleanup

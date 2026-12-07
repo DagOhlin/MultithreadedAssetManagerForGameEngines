@@ -1,4 +1,4 @@
-#include "headers/musicTrack.h"
+#include "musicTrack.hpp"
 
 void MusicTrack::Delete()
 {
@@ -53,12 +53,11 @@ void MusicTrack::LoadFile(std::string path)
 	alSourcef(this->source, AL_GAIN, this->gain);
 	alSource3f(this->source, AL_POSITION, this->position[0], this->position[1], this->position[2]);
 	alSource3f(this->source, AL_VELOCITY, this->velocity[0], this->velocity[1], this->velocity[2]);
-	alSourcei(this->source, AL_LOOPING, this->audioInstruction.loopSound);
 
 	const char* file = path.c_str();
-	sndfile = sf_open(file, SFM_READ, &this->sfInfo);
+	this->sndfile = sf_open(file, SFM_READ, &this->sfInfo);
 
-	if (!sndfile)
+	if (!this->sndfile)
 	{
 		std::cout << "could not open " << path << std::endl;
 		return;
@@ -84,33 +83,6 @@ void MusicTrack::LoadFile(std::string path)
 
 	std::size_t frameSize = ((size_t)BUFFER_SAMPLES * (size_t)this->sfInfo.channels) * sizeof(short);
 	this->membuf = static_cast<short*>(malloc(frameSize));
-
-	//numFrames = sf_readf_short(sndfile, membuf, sfInfo.frames);
-	//if (numFrames < 1)
-	//{
-	//	free(membuf);
-	//	sf_close(sndfile);
-
-	//	std::cout << "failed to read samples in " << fullpath << ", " << numFrames << std::endl;
-	//	return;
-	//}
-
-	//numBytes = (ALsizei)(numFrames * sfInfo.channels) * (ALsizei)(sizeof(short));
-	//alGenBuffers(1, &buffer);
-	//alBufferData(buffer, format, membuf, numBytes, sfInfo.samplerate);
-	//free(membuf);
-	//sf_close(sndfile);
-
-	//error = alGetError();
-	//if (error != AL_NO_ERROR)
-	//{
-	//	std::cout << "OpenAL error: " << alGetString(error) << std::endl;
-
-	//	if (buffer && alIsBuffer(buffer)) alDeleteBuffers(1, &buffer);
-	//	return;
-	//}
-
-	//this->soundBuffers.insert(std::make_pair(fullpath, buffer));
 }
 
 void MusicTrack::UpdateBufferStream()
