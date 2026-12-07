@@ -43,7 +43,7 @@ public:
 private:
     std::unordered_map<GUID, Mesh *> meshLibrary;
     std::unordered_map<GUID, Texture *> textureLibrary;
-    std::unordered_map<GUID, AssetLocation> idPackageLocations;
+    std::unordered_map<GUID, AssetLocation> assetInPackageLocations;
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
