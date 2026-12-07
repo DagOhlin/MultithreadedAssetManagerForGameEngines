@@ -1,5 +1,7 @@
 #include "resourceManager.hpp"
 
+namespace fs = std::filesystem;
+
 ResourceManager::ResourceManager()
 {
 }
@@ -42,5 +44,5 @@ void ResourceManager::readAndLogAllPackages()
 void ResourceManager::packPackage()
 {
     
-    
+
 }

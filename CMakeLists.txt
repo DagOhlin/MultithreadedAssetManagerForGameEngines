@@ -187,7 +187,7 @@ endif()
 
 # add files
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/sources/*.cpp")
-set(PROJECT_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/sources/" "${CMAKE_CURRENT_LIST_DIR}/headers/")
+set(PROJECT_INCLUDE "${CMAKE_CURRENT_LIST_DIR}/sources/" "${CMAKE_CURRENT_LIST_DIR}/headers/" "${CMAKE_CURRENT_LIST_DIR}/external/")
 
 add_executable(${NAME})
 target_sources(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCES})
