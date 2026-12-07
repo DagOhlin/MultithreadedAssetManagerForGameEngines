@@ -5,6 +5,8 @@
 !sources/*.cpp
 !packages/
 !packages/**
+!external/
+!external/**
 !*.pdf
 !*.bat
 !*.sh
