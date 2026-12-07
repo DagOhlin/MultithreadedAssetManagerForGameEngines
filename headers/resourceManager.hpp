@@ -46,5 +46,5 @@ private:
     std::unordered_map<GUID, AssetLocation> idPackageLocations;
 
     void readAndLogAllPackages();
-    void packPackage();
+    void packPackage(std::string folderName, std::string packageName);
 };

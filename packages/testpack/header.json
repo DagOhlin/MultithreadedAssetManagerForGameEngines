@@ -1,0 +1,16 @@
+[
+  {
+    "guid": "123",
+    "index": 0,
+    "name": "meshTest.mesh",
+    "size": 0,
+    "type": "Mesh"
+  },
+  {
+    "guid": "123",
+    "index": 1,
+    "name": "textTest.texture",
+    "size": 0,
+    "type": "Texture"
+  }
+]
