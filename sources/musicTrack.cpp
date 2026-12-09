@@ -35,7 +35,7 @@ void MusicTrack::Play()
 		return;
 	}
 
-	alSourceQueueBuffers(this->source, NUM_BUFFERS - 1, this->buffers);
+	alSourceQueueBuffers(this->source, NUM_BUFFERS, this->buffers);
 	alSourcePlay(this->source);
 
 	if (alGetError() != AL_NO_ERROR)
