@@ -66,13 +66,13 @@ void Renderer::CreateRenderTarget()
     HRESULT hr = this->swapChain->GetBuffer(0, IID_PPV_ARGS(&backBuffer));
     if (FAILED(hr))
     {
-        throw std::exception("Failed to get backbuffer!");
+        throw std::runtime_error("Failed to get backbuffer!");
     }
 
     HRESULT hr2 = this->device->CreateRenderTargetView(backBuffer, nullptr, &this->renderTargetView);
     if (FAILED(hr2))
     {
-        throw std::exception(std::format("Error creating render target view, HRESULT: 0x{:08X}", static_cast<unsigned long>(hr2)).c_str());
+        throw std::runtime_error(std::format("Error creating render target view, HRESULT: 0x{:08X}", static_cast<unsigned long>(hr2)).c_str());
     }
 
     backBuffer->Release();
