@@ -17,7 +17,8 @@ using json = nlohmann::json;
 
 enum AssetType{
     TEXTURE,
-    MESH
+    MESH,
+    AUDIO
 };
 
 struct AssetLocation
@@ -25,6 +26,9 @@ struct AssetLocation
     std::string assetDisplayName;
     GUID  guid;
     AssetType assetType;
+    std::string packagePath;      
+    zip_uint64_t indexInPackage;  
+    zip_uint64_t size; 
 };
 
 
@@ -47,4 +51,6 @@ private:
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
+    void runPackager();
+    
 };
