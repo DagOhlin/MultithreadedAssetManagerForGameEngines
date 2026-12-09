@@ -6,6 +6,9 @@ void Renderer::Initialize(const Window &window)
 {
     CreateDeviceAndSwapchain(window);
     CreateRenderTarget();
+    CreateDepthBuffer(window);
+
+    CreateInputLayout();
 }
 
 void Renderer::Shutdown()
@@ -76,4 +79,27 @@ void Renderer::CreateRenderTarget()
     }
 
     backBuffer->Release();
+}
+
+void Renderer::CreateDepthBuffer(const Window &window)
+{
+    uint32_t width, height;
+    window.GetWindowSize(width, height);
+    this->depthBuffer.Initialize(this->device.Get(), width, height);
+}
+
+void Renderer::CreateInputLayout()
+{
+    this->inputLayout.PrepareInputLayout(3);
+
+    this->inputLayout.AddInputElement("POSITION", DXGI_FORMAT_R32G32B32_FLOAT);
+    this->inputLayout.AddInputElement("NORMAL", DXGI_FORMAT_R32G32B32_FLOAT);
+    this->inputLayout.AddInputElement("UV", DXGI_FORMAT_R32G32_FLOAT);
+
+    this->inputLayout.FinalizeInputLayout(this->device.Get(), vsShader1.c_str(), vsShader1.length());
+}
+
+void Renderer::CreateSampler()
+{
+    this->sampler.Initialize(this->device.Get(), D3D11_TEXTURE_ADDRESS_WRAP);
 }
