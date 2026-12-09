@@ -3,6 +3,7 @@
 #include <mutex>
 #include <iostream>
 #include <vector>
+#include <stdexcept>
 
 #ifndef PACKAGE_DIR
 #define PACKAGE_DIR "UNKNOWN" // Fallback
