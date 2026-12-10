@@ -16,12 +16,12 @@ void ResourceManager::ShutDown()
 {
 }
 
-Texture *ResourceManager::LoadTexture(GUID guid)
+Texture *ResourceManager::LoadTexture(GE_GUID guid)
 {
     return nullptr;
 }
 
-Mesh *ResourceManager::LoadMesh(GUID guid)
+Mesh *ResourceManager::LoadMesh(GE_GUID guid)
 {
     return nullptr;
 }

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <vector>
+#include "vertexBuffer.hpp"
+#include "indexBuffer.hpp"
 
 struct Vertex
 {
@@ -19,4 +21,10 @@ public:
     std::vector<uint32_t> indices;
 
     // Buffers
+    VertexBuffer &GetVertexBuffer();
+    IndexBuffer &GetIndexBuffer();
+
+private:
+    VertexBuffer vertexBuffer;
+    IndexBuffer indexBuffer;
 };

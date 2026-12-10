@@ -5,6 +5,8 @@
 !sources/*.cpp
 !packages/
 !packages/**
+!shaders/
+!shaders/*.hlsl
 !*.pdf
 !*.bat
 !*.sh

@@ -1,5 +1,5 @@
 #pragma once
-typedef uint32_t GUID;
+typedef uint32_t GE_GUID;
 
 #include <filesystem>
 
@@ -10,5 +10,5 @@ public:
     ~GUIDGenerator() = default;
 
     // temporary, rewrite to what makes sense
-    static GUID GetGUID(std::filesystem::path){};
+    static GE_GUID GetGUID(std::filesystem::path){};
 };
