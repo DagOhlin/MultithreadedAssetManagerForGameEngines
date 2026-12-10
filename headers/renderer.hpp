@@ -6,6 +6,8 @@
 #include "depthBuffer.hpp"
 #include "inputLayout.hpp"
 #include "sampler.hpp"
+#include "rasterizerState.hpp"
+#include "shader.hpp"
 
 class Renderer
 {
@@ -27,10 +29,15 @@ private:
     DepthBuffer depthBuffer;
     InputLayout inputLayout;
     Sampler sampler;
+    RasterizerState rasterizer;
+    Shader vertexShader;
+    Shader pixelShader;
 
     void CreateDeviceAndSwapchain(const Window &window);
     void CreateRenderTarget();
     void CreateDepthBuffer(const Window &window);
     void CreateInputLayout();
     void CreateSampler();
+    void CreateRasterizerState();
+    void LoadShaders();
 };

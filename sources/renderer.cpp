@@ -6,9 +6,10 @@ void Renderer::Initialize(const Window &window)
 {
     CreateDeviceAndSwapchain(window);
     CreateRenderTarget();
-    CreateDepthBuffer(window);
-
-    CreateInputLayout();
+    // CreateDepthBuffer(window);
+    // CreateInputLayout();
+    // CreateRasterizerState();
+    // LoadShaders();
 }
 
 void Renderer::Shutdown()
@@ -96,10 +97,27 @@ void Renderer::CreateInputLayout()
     this->inputLayout.AddInputElement("NORMAL", DXGI_FORMAT_R32G32B32_FLOAT);
     this->inputLayout.AddInputElement("UV", DXGI_FORMAT_R32G32_FLOAT);
 
-    this->inputLayout.FinalizeInputLayout(this->device.Get(), vsShader1.c_str(), vsShader1.length());
+    auto vsShader = this->vertexShader.GetShaderByteCode();
+    this->inputLayout.FinalizeInputLayout(this->device.Get(), vsShader.c_str(), vsShader.length());
 }
 
 void Renderer::CreateSampler()
 {
     this->sampler.Initialize(this->device.Get(), D3D11_TEXTURE_ADDRESS_WRAP);
+}
+
+void Renderer::CreateRasterizerState()
+{
+    D3D11_RASTERIZER_DESC rastDesc;
+    ZeroMemory(&rastDesc, sizeof(rastDesc));
+    rastDesc.CullMode = D3D11_CULL_BACK;
+    rastDesc.DepthClipEnable = TRUE;
+    rastDesc.FillMode = D3D11_FILL_SOLID;
+    this->rasterizer.Initialize(this->device.Get(), &rastDesc);
+}
+
+void Renderer::LoadShaders()
+{
+    this->vertexShader.Initialize(this->device.Get(), ShaderType::VERTEX_SHADER, "vs.cso");
+    this->pixelShader.Initialize(this->device.Get(), ShaderType::PIXEL_SHADER, "ps.cso");
 }
