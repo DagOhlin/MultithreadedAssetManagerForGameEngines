@@ -12,6 +12,7 @@ ResourceManager::~ResourceManager()
 
 void ResourceManager::Initialize()
 {
+    this->assetPool.Initialize(1 << 20 * 4, 100);
     this->runPackager();
     this->readAndLogAllPackages();
 }
@@ -20,7 +21,7 @@ void ResourceManager::ShutDown()
 {
 }
 
-Texture *ResourceManager::LoadTexture(GUID guid)
+Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
     auto textureLibIterator = textureLibrary.find(guid);
     if (textureLibIterator != textureLibrary.end())
@@ -29,18 +30,31 @@ Texture *ResourceManager::LoadTexture(GUID guid)
     }
 
     auto locationIterator = assetInPackageLocations.find(guid);
+    void* rawAssetData;
     if (locationIterator != assetInPackageLocations.end())
     {
-       
+       rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::TEXTURE);
+    }
+    else{
+        throw std::runtime_error("asset not found in packages");
     }
 }
 
-Mesh *ResourceManager::LoadMesh(GUID guid)
+Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
     auto meshLibIterator = meshLibrary.find(guid);
     if (meshLibIterator != meshLibrary.end())
     {
         return meshLibIterator->second;
+    }
+    auto locationIterator = assetInPackageLocations.find(guid);
+    void* rawAssetData;
+    if (locationIterator != assetInPackageLocations.end())
+    {
+       rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::MESH);
+    }
+    else{
+        throw std::runtime_error("asset not found in packages");
     }
 
 }
@@ -202,3 +216,33 @@ void ResourceManager::runPackager()
         }
     }
 }
+
+void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType)
+{
+    //this func does not check asset type expected vs incomong at the moment
+    void* buffer = assetPool.Allocate((unsigned int)assetLocation.size);
+    if (!buffer)
+    {
+        std::cerr << "No room in pool for " << assetLocation.assetDisplayName << '\n';
+        return nullptr;   //this needs to be swapt for actuall dumping of old assets 
+    }
+    int err = 0;
+    zip_t* za = zip_open(assetLocation.packagePath.c_str(), ZIP_RDONLY, &err);
+    if (!za) { assetPool.Free(buffer); return nullptr; }
+
+    zip_file_t* zf = zip_fopen_index(za, assetLocation.indexInPackage, 0);
+    if (!zf) { zip_close(za); assetPool.Free(buffer); return nullptr; }
+
+    zip_int64_t bytesRead = zip_fread(zf, buffer, assetLocation.size);
+    zip_fclose(zf);
+    zip_close(za);
+
+    if (bytesRead != (zip_int64_t)assetLocation.size)
+    {
+        std::cerr << "Failed to read " << assetLocation.assetDisplayName << '\n';
+        assetPool.Free(buffer);
+        return nullptr;
+    }
+    return buffer;
+}
+

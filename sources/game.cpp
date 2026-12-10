@@ -7,10 +7,14 @@
 
 #include "window.hpp"
 #include "renderer.hpp"
+#include "resourceManager.hpp"
 
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
+
+    ResourceManager resourseManager;
+    resourseManager.Initialize();
 
     Window window;
     window.Initialize();

@@ -9,6 +9,7 @@
 #include "mesh.hpp"
 #include "texture.hpp"
 #include "json.hpp"
+#include "poolAllocator.hpp"
 
 using json = nlohmann::json;
 
@@ -24,7 +25,7 @@ enum AssetType{
 struct AssetLocation
 {
     std::string assetDisplayName;
-    GUID  guid;
+    GEGUID  guid;
     AssetType assetType;
     std::string packagePath;      
     zip_uint64_t indexInPackage;  
@@ -41,16 +42,19 @@ public:
     void Initialize();
     void ShutDown();
 
-    Texture *LoadTexture(GUID guid);
-    Mesh *LoadMesh(GUID guid);
+    Texture *LoadTexture(GEGUID guid);
+    Mesh *LoadMesh(GEGUID guid);
 
 private:
-    std::unordered_map<GUID, Mesh *> meshLibrary;
-    std::unordered_map<GUID, Texture *> textureLibrary;
-    std::unordered_map<GUID, AssetLocation> assetInPackageLocations;
+    std::unordered_map<GEGUID, Mesh *> meshLibrary;
+    std::unordered_map<GEGUID, Texture *> textureLibrary;
+    std::unordered_map<GEGUID, AssetLocation> assetInPackageLocations;
+
+    PoolAllocator assetPool;
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
     void runPackager();
+    void* LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
     
 };
