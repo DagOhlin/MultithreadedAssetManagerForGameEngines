@@ -27,6 +27,24 @@ set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(FETCHCONTENT_QUIET OFF)
 
 
+# --- Get OpenAL
+set(LIBTYPE STATIC CACHE STRING "" FORCE)
+set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_INSTALL OFF CACHE BOOL "" FORCE)
+set(ALSOFT_NO_CONFIG_UTIL ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  OpenAL
+  GIT_REPOSITORY https://github.com/kcat/openal-soft
+  GIT_TAG 1.23.1
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(OpenAL)
+
+
 # --- Get zlib if don't have it (needed for libzip)
 find_package(ZLIB QUIET)
 
@@ -101,23 +119,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(DirectXTK)
 
-# --- Get OpenAL
-set(LIBTYPE STATIC CACHE STRING "" FORCE)
-set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
-set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
-set(ALSOFT_INSTALL OFF CACHE BOOL "" FORCE)
-set(ALSOFT_NO_CONFIG_UTIL ON CACHE BOOL "" FORCE)
-
-FetchContent_Declare(
-  OpenAL
-  GIT_REPOSITORY https://github.com/kcat/openal-soft
-  GIT_TAG 1.25.1
-  GIT_SHALLOW TRUE
-  EXCLUDE_FROM_ALL
-)
-FetchContent_MakeAvailable(OpenAL)
-
 # --- Get sndfile
 set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ENABLE_CPACK OFF CACHE BOOL "" FORCE)
@@ -184,6 +185,18 @@ if(NOT SDL3_FOUND)
     FetchContent_MakeAvailable(SDL3)
 endif()
 
+# --- Get fastgltf
+set(FASTGLTF_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  fastgltf
+  GIT_REPOSITORY https://github.com/spnda/fastgltf/
+  GIT_TAG v0.9.0
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(fastgltf)
+
 
 # add files
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/sources/*.cpp")
@@ -210,4 +223,5 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     sndfile
     SDL3::SDL3
     imgui
+    fastgltf
 )
