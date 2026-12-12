@@ -2,6 +2,12 @@
 
 #include <vector>
 
+struct GEMeshHeader// this is for the GEMESH file 
+{
+    uint32_t vertexCount;
+    uint32_t indexCount;
+};
+
 struct Vertex
 {
     float pos[3];

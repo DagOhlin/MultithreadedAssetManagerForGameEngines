@@ -12,7 +12,7 @@ ResourceManager::~ResourceManager()
 
 void ResourceManager::Initialize()
 {
-    this->assetPool.Initialize(1 << 20 * 4, 100);
+    this->assetPool.Initialize((1 << 20) * 4, 100);
     this->runPackager();
     this->readAndLogAllPackages();
 }
@@ -49,6 +49,10 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     }
     auto locationIterator = assetInPackageLocations.find(guid);
     void* rawAssetData;
+    if (locationIterator == assetInPackageLocations.end())
+        throw std::runtime_error("asset not found in packages");
+    if (locationIterator->second.assetType != MESH)
+        throw std::runtime_error("GUID is not a mesh");
     if (locationIterator != assetInPackageLocations.end())
     {
        rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::MESH);
@@ -56,6 +60,15 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     else{
         throw std::runtime_error("asset not found in packages");
     }
+
+    Mesh* mesh = new Mesh();
+    auto* h = static_cast<GEMeshHeader*>(rawAssetData);
+    auto* v = reinterpret_cast<Vertex*>(h + 1);
+    auto* i = reinterpret_cast<uint32_t*>(v + h->vertexCount);
+    mesh->vertices.assign(v, v + h->vertexCount);
+    mesh->indices.assign(i, i + h->indexCount);
+    meshLibrary[guid] = mesh;
+    return mesh;
 
 }
 
@@ -131,49 +144,68 @@ void ResourceManager::readAndLogAllPackages()
 
 void ResourceManager::packPackage(std::string folderName, std::string packageName)
 {
-    std::string path = std::string(PACKAGE_DIR) + folderName + std::string("/");
+    std::string path = std::string(PACKAGE_DIR) + folderName + "/";
     std::string zipPath = std::string(PACKAGE_DIR) + packageName + ".zip";
     int err = 0;
     zip_t* za = zip_open(zipPath.c_str(), ZIP_CREATE | ZIP_TRUNCATE, &err);
     if (!za) { std::cerr << "Could not create " << zipPath << '\n'; return; }
-    json header = json::array();
 
-    for (auto& entry : std::filesystem::directory_iterator(path))
+    json header = json::array();
+    std::list<std::vector<char>> convertedAssets;   // list because for zip close everything really needs to stay in the same place
+
+    for (auto& entry : fs::directory_iterator(path))
     {
         if (!entry.is_regular_file()) continue;
-        
 
         std::string fileExtension = entry.path().extension().string();
+        std::string name = entry.path().filename().string();
         std::string type;
-        if (fileExtension == ".mesh")
+        zip_source_t* src = nullptr;
+        zip_uint64_t size = 0;
+
+        if (fileExtension == ".glb")
         {
             type = "Mesh";
+
+            Mesh mesh;
+            name = entry.path().stem().string() + ".gemesh";
+            try { gltfLoader.LoadMesh(entry.path(), mesh); }
+            catch (std::exception& e) { std::cerr << "Can't convert in gltf loader" << name << ": " << e.what() << '\n'; continue; }
+
+            GEMeshHeader meshHeader{ (uint32_t)mesh.vertices.size(), (uint32_t)mesh.indices.size() };
+            size_t vertexBytes = mesh.vertices.size() * sizeof(Vertex);
+            size_t indexBytes  = mesh.indices.size()  * sizeof(uint32_t);
+
+            std::vector<char>& out = convertedAssets.emplace_back(sizeof(meshHeader) + vertexBytes + indexBytes);
+            memcpy(out.data(),                                    &meshHeader,          sizeof(meshHeader));
+            memcpy(out.data() + sizeof(meshHeader),               mesh.vertices.data(), vertexBytes);
+            memcpy(out.data() + sizeof(meshHeader) + vertexBytes, mesh.indices.data(),  indexBytes);
+
+            src  = zip_source_buffer(za, out.data(), out.size(), 0);
+            size = out.size();
         }
-        else if (fileExtension == ".texture")
+        else if (fileExtension == ".texture" || fileExtension == ".audio")
         {
-            type = "Texture";
+            type = (fileExtension == ".texture") ? "Texture" : "Audio";
+            src  = zip_source_file(za, entry.path().string().c_str(), 0, 0);
+            size = fs::file_size(entry.path());
         }
-        else if(fileExtension == ".audio"){
-            type = "Audio";
-        }
-        else{
+        else
+        {
             continue;
         }
-        std::string name = entry.path().filename().string();
-        
-        zip_source_t* src = zip_source_file(za, entry.path().string().c_str(), 0, 0);
+
         if (!src) { std::cerr << "Can't read " << name << ": " << zip_strerror(za) << '\n'; continue; }
 
         zip_int64_t index = zip_file_add(za, name.c_str(), src, ZIP_FL_OVERWRITE);
-
-        std::string tempGUID = "123"; // this does not work
+        if (index < 0) { zip_source_free(src); std::cerr << "Can't add " << name << '\n'; continue; }
         static int i = 0;
         i++;
         header.push_back({
             {"guid",  i},
             {"index", index},
             {"name",  name},
-            {"size",  fs::file_size(entry.path())},
+            {"size",  size},
             {"type",  type}
         });
     }
@@ -189,8 +221,6 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         return;
     }
     std::cout << "Packed " << header.size() << " assets into " << packageName << '\n';
-    
-    return; 
 }
 
 void ResourceManager::runPackager()

@@ -10,6 +10,7 @@
 #include "texture.hpp"
 #include "json.hpp"
 #include "poolAllocator.hpp"
+#include "gltfLoader.hpp"
 
 using json = nlohmann::json;
 
@@ -51,6 +52,7 @@ private:
     std::unordered_map<GEGUID, AssetLocation> assetInPackageLocations;
 
     PoolAllocator assetPool;
+    GLTFLoader gltfLoader;
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);

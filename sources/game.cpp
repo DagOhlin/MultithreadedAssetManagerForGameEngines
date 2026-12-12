@@ -15,7 +15,16 @@ void Game::Run()
 
     ResourceManager resourseManager;
     resourseManager.Initialize();
-
+    try
+    {
+        resourseManager.LoadMesh(1);
+    }
+    catch(const std::exception& e)
+    {
+        std::cerr << e.what() << '\n';
+    }
+    
+    
     Window window;
     window.Initialize();
 
