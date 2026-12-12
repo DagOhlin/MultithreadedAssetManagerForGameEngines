@@ -25,10 +25,17 @@ void AudioManager::Initialize()
 
 void AudioManager::ShutDown()
 {
-	if (!alcMakeContextCurrent(nullptr)) std::cout << "failed to unset context during termination!" << std::endl;
+	for (int i = 0; i < this->tracks.size(); i++)
+	{
+		if(this->tracks[i] != nullptr)
+		{
+			this->tracks[i]->Delete();
+			delete this->tracks[i];
+		}
+	}
 
+	if (!alcMakeContextCurrent(nullptr)) std::cout << "failed to unset context during termination!" << std::endl;
 	alcDestroyContext(this->ALCContext);
-	if (this->ALCContext) std::cout << "failed to destroy context!" << std::endl;
 
 	if (!alcCloseDevice(this->ALCDevice)) std::cout << "failed to close sound device!" << std::endl;
 }
@@ -37,7 +44,7 @@ void AudioManager::Update()
 {
 	for (int i = 0; i < this->tracks.size(); i++)
 	{
-		this->tracks[i].UpdateBufferStream();
+		this->tracks[i]->UpdateBufferStream();
 	}
 }
 
@@ -45,9 +52,9 @@ MusicTrack *AudioManager::LoadMusicTrack(std::string path)
 {
 	//unzip the musicfile hee later
 
-	MusicTrack track;
-	track.LoadFile(path);
+	MusicTrack* track = new MusicTrack();
+	track->LoadFile(path);
 	this->tracks.emplace_back(track);
 
-    return &this->tracks.back();
+    return this->tracks.back();
 }

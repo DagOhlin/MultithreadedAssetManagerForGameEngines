@@ -21,5 +21,5 @@ private:
 	ALCdevice* ALCDevice;
 	ALCcontext* ALCContext;
 
-	std::vector<MusicTrack> tracks;
+	std::vector<MusicTrack*> tracks;
 };
