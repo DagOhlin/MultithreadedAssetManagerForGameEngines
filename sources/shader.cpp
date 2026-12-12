@@ -1,6 +1,7 @@
 #include "shader.hpp"
 #include <fstream>
 #include <format>
+#include <filesystem>
 
 Shader::Shader() : type(ShaderType::PIXEL_SHADER)
 {
@@ -13,6 +14,8 @@ void Shader::Initialize(ID3D11Device *device, ShaderType shaderType, const std::
     reader.open(path.c_str(), std::ios::binary | std::ios::ate);
     if (!reader.is_open())
     {
+        std::cout << path << std::endl;
+        std::cout << std::filesystem::current_path() << std::endl;
         throw std::runtime_error("Failed to open .cso file!");
     }
 
