@@ -22,6 +22,15 @@ void Renderer::Initialize(const Window &window)
     auto filepath = (std::filesystem::path(PACKAGE_DIR) / "cube.gltf");
     gltfLoader.LoadMesh(filepath, this->mesh);
     std::cout << std::to_string(this->mesh.vertices.size()) << ", " << std::to_string(this->mesh.indices.size()) << std::endl;
+    for (size_t i = 0; i < this->mesh.vertices.size(); i++)
+    {
+        std::cout << "{" << std::to_string(this->mesh.vertices[i].pos[0]) << ", " << std::to_string(this->mesh.vertices[i].pos[1]) << ", " << std::to_string(this->mesh.vertices[i].pos[2]) << "}";
+    }
+    for (size_t i = 0; i < this->mesh.indices.size(); i++)
+    {
+        std::cout << "{" << std::to_string(this->mesh.indices[i]) << "}";
+    }
+    std::cout << std::endl;
 
     this->mesh.GetVertexBuffer().Initialize(this->device.Get(), sizeof(Vertex), this->mesh.vertices.size(), this->mesh.vertices.data(), false);
     this->mesh.GetIndexBuffer().Initialize(this->device.Get(), this->mesh.indices.size(), this->mesh.indices.data());
