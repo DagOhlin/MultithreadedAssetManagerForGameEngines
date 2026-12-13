@@ -53,11 +53,12 @@ void Renderer::Render()
     // Sets rendertarget and clears it
     const float clearColor[4] = {0, .5, .5, 1};
     ID3D11RenderTargetView *rtv = this->renderTargetView.Get();
-    this->immediateContext->OMSetRenderTargets(1, &rtv, nullptr);
+    this->immediateContext->OMSetRenderTargets(1, &rtv, this->depthBuffer.GetDepthStencilView());
     this->immediateContext->ClearRenderTargetView(rtv, clearColor);
 
     // Clear depth stencil
     this->immediateContext->ClearDepthStencilView(this->depthBuffer.GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+    this->immediateContext->OMSetDepthStencilState(this->depthBuffer.GetDepthStencilState(), 1);
 
     // Bind shaders
     this->vertexShader.BindShader(this->immediateContext.Get());
