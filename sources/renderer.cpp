@@ -17,12 +17,6 @@ void Renderer::Initialize(const Window &window)
 
     CreateCamera();
     this->transform.Initialize(this->device.Get());
-
-    // temp load mesh
-    
-    
-
-    
 }
 
 void Renderer::Shutdown()
@@ -67,8 +61,8 @@ void Renderer::Render()
     this->immediateContext->VSSetConstantBuffers(0, 1, &buffer);
 
     // Bind mesh
-    Mesh* mesh;
-    mesh = resourseManager.LoadMesh(15923733073835532261);
+    Mesh *mesh;
+    mesh = resourceManager.LoadMesh(15923733073835532261);
     auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();

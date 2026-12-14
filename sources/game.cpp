@@ -9,23 +9,17 @@
 #include "renderer.hpp"
 #include "resourceManager.hpp"
 
-
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
 
-    
-    
-    
-    
-    
     Window window;
     window.Initialize();
 
     Renderer renderer;
     renderer.Initialize(window);
-    resourseManager.Initialize(renderer.getDevice());
-    
+    resourceManager.Initialize(renderer.getDevice());
+
     // main loop
     bool running = true;
     while (running)
@@ -39,5 +33,5 @@ void Game::Run()
     // cleanup
     renderer.Shutdown();
     window.Shutdown();
-    resourseManager.ShutDown();
+    resourceManager.ShutDown();
 }
