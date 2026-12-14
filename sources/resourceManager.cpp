@@ -10,8 +10,9 @@ ResourceManager::~ResourceManager()
 {
 }
 
-void ResourceManager::Initialize()
+void ResourceManager::Initialize(ID3D11Device* borrowedDevice)
 {
+    this->borrowedDevice = borrowedDevice;
     this->assetPool.Initialize((1 << 20) * 4, 100);
     this->runPackager();
     this->readAndLogAllPackages();
@@ -19,6 +20,7 @@ void ResourceManager::Initialize()
 
 void ResourceManager::ShutDown()
 {
+    this->assetPool.Clear();
 }
 
 Texture *ResourceManager::LoadTexture(GEGUID guid)
@@ -42,6 +44,8 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
+    
+    
     auto meshLibIterator = meshLibrary.find(guid);
     if (meshLibIterator != meshLibrary.end())
     {
@@ -68,6 +72,9 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     mesh->vertices.assign(v, v + h->vertexCount);
     mesh->indices.assign(i, i + h->indexCount);
     meshLibrary[guid] = mesh;
+
+    mesh->GetVertexBuffer().Initialize(this->borrowedDevice, sizeof(Vertex), mesh->vertices.size(), mesh->vertices.data(), false);
+    mesh->GetIndexBuffer().Initialize(this->borrowedDevice, mesh->indices.size(), mesh->indices.data());
     return mesh;
 
 }

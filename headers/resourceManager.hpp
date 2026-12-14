@@ -40,11 +40,13 @@ public:
     ResourceManager();
     ~ResourceManager();
 
-    void Initialize();
+    void Initialize(ID3D11Device* borrowedDevice);
     void ShutDown();
 
     Texture *LoadTexture(GEGUID guid);
     Mesh *LoadMesh(GEGUID guid);
+
+   
 
 private:
     std::unordered_map<GEGUID, Mesh *> meshLibrary;
@@ -54,9 +56,14 @@ private:
     PoolAllocator assetPool;
     GLTFLoader gltfLoader;
 
+    ID3D11Device* borrowedDevice;
+
+
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
     void runPackager();
     void* LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
     
 };
+
+inline ResourceManager resourseManager;

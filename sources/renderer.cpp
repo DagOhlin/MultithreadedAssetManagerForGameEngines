@@ -2,6 +2,7 @@
 
 #include <format>
 #include "gltfLoader.hpp"
+#include "resourceManager.hpp"
 
 void Renderer::Initialize(const Window &window)
 {
@@ -18,22 +19,10 @@ void Renderer::Initialize(const Window &window)
     this->transform.Initialize(this->device.Get());
 
     // temp load mesh
-    GLTFLoader gltfLoader;
-    auto filepath = (std::filesystem::path(PACKAGE_DIR) / "cube.gltf");
-    gltfLoader.LoadMesh(filepath, this->mesh);
-    std::cout << std::to_string(this->mesh.vertices.size()) << ", " << std::to_string(this->mesh.indices.size()) << std::endl;
-    for (size_t i = 0; i < this->mesh.vertices.size(); i++)
-    {
-        std::cout << "{" << std::to_string(this->mesh.vertices[i].pos[0]) << ", " << std::to_string(this->mesh.vertices[i].pos[1]) << ", " << std::to_string(this->mesh.vertices[i].pos[2]) << "}";
-    }
-    for (size_t i = 0; i < this->mesh.indices.size(); i++)
-    {
-        std::cout << "{" << std::to_string(this->mesh.indices[i]) << "}";
-    }
-    std::cout << std::endl;
+    
+    
 
-    this->mesh.GetVertexBuffer().Initialize(this->device.Get(), sizeof(Vertex), this->mesh.vertices.size(), this->mesh.vertices.data(), false);
-    this->mesh.GetIndexBuffer().Initialize(this->device.Get(), this->mesh.indices.size(), this->mesh.indices.data());
+    
 }
 
 void Renderer::Shutdown()
@@ -77,13 +66,15 @@ void Renderer::Render()
     this->immediateContext->VSSetConstantBuffers(0, 1, &buffer);
 
     // Bind mesh
-    auto &vb = this->mesh.GetVertexBuffer();
+    Mesh* mesh;
+    mesh = resourseManager.LoadMesh(1);
+    auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();
     UINT offset = 0;
 
     this->immediateContext->IASetVertexBuffers(0, 1, &vBuff, &stride, &offset);
-    this->immediateContext->IASetIndexBuffer(this->mesh.GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
+    this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
     // Bind world matrix
     auto &wmBuffer = this->transform.GetWorldMatrixBuffer();
@@ -91,12 +82,17 @@ void Renderer::Render()
     this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
 
     // Drawcall
-    this->immediateContext->DrawIndexed(this->mesh.GetIndexBuffer().GetIndexCount(), 0, 0);
+    this->immediateContext->DrawIndexed(mesh->GetIndexBuffer().GetIndexCount(), 0, 0);
 }
 
 void Renderer::Present()
 {
     this->swapChain->Present(1, 0);
+}
+
+ID3D11Device *Renderer::getDevice()
+{
+    return this->device.Get();
 }
 
 void Renderer::CreateViewport(const Window &window)

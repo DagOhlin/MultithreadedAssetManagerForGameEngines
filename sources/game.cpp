@@ -9,20 +9,14 @@
 #include "renderer.hpp"
 #include "resourceManager.hpp"
 
+
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
 
-    ResourceManager resourseManager;
-    resourseManager.Initialize();
-    try
-    {
-        resourseManager.LoadMesh(1);
-    }
-    catch(const std::exception& e)
-    {
-        std::cerr << e.what() << '\n';
-    }
+    
+    
+    
     
     
     Window window;
@@ -30,7 +24,8 @@ void Game::Run()
 
     Renderer renderer;
     renderer.Initialize(window);
-
+    resourseManager.Initialize(renderer.getDevice());
+    resourseManager.LoadMesh(1);
     // main loop
     bool running = true;
     while (running)
@@ -44,4 +39,5 @@ void Game::Run()
     // cleanup
     renderer.Shutdown();
     window.Shutdown();
+    resourseManager.ShutDown();
 }
