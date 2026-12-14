@@ -1,7 +1,10 @@
 #pragma once
-typedef uint32_t GE_GUID;
+#include <cstdint>
+#include <string_view>
+typedef uint64_t GE_GUID;
 
 #include <filesystem>
+constexpr AssetGuid INVALID_GUID = 0;
 
 class GUIDGenerator
 {
@@ -9,6 +12,6 @@ public:
     GUIDGenerator() = default;
     ~GUIDGenerator() = default;
 
-    // temporary, rewrite to what makes sense
-    static GE_GUID GetGUID(std::filesystem::path){};
+    public:
+        static GE_GUID GetGUID(const std::filesystem::path& fileName);
 };
