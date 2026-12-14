@@ -27,6 +27,24 @@ set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
 set(FETCHCONTENT_QUIET OFF)
 
 
+# --- Get OpenAL
+set(LIBTYPE STATIC CACHE STRING "" FORCE)
+set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
+set(ALSOFT_INSTALL OFF CACHE BOOL "" FORCE)
+set(ALSOFT_NO_CONFIG_UTIL ON CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  OpenAL
+  GIT_REPOSITORY https://github.com/kcat/openal-soft
+  GIT_TAG 1.23.1
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(OpenAL)
+
+
 # --- Get zlib if don't have it (needed for libzip)
 find_package(ZLIB QUIET)
 
@@ -101,23 +119,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(DirectXTK)
 
-# --- Get OpenAL
-set(LIBTYPE STATIC CACHE STRING "" FORCE)
-set(ALSOFT_UTILS OFF CACHE BOOL "" FORCE)
-set(ALSOFT_EXAMPLES OFF CACHE BOOL "" FORCE)
-set(ALSOFT_TESTS OFF CACHE BOOL "" FORCE)
-set(ALSOFT_INSTALL OFF CACHE BOOL "" FORCE)
-set(ALSOFT_NO_CONFIG_UTIL ON CACHE BOOL "" FORCE)
-
-FetchContent_Declare(
-  OpenAL
-  GIT_REPOSITORY https://github.com/kcat/openal-soft
-  GIT_TAG 1.25.1
-  GIT_SHALLOW TRUE
-  EXCLUDE_FROM_ALL
-)
-FetchContent_MakeAvailable(OpenAL)
-
 # --- Get sndfile
 set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
 set(ENABLE_CPACK OFF CACHE BOOL "" FORCE)
@@ -184,6 +185,18 @@ if(NOT SDL3_FOUND)
     FetchContent_MakeAvailable(SDL3)
 endif()
 
+# --- Get fastgltf
+set(FASTGLTF_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+  fastgltf
+  GIT_REPOSITORY https://github.com/spnda/fastgltf/
+  GIT_TAG v0.9.0
+  GIT_SHALLOW TRUE
+  EXCLUDE_FROM_ALL
+)
+FetchContent_MakeAvailable(fastgltf)
+
 
 # add files
 file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/sources/*.cpp")
@@ -199,6 +212,7 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
     NOMINMAX
     WIN32_LEAN_AND_MEAN
     PACKAGE_DIR="${CMAKE_CURRENT_LIST_DIR}/packages/" # adds PACKAGE_DIR as cpp constant
+    EXE_DIR=$<IF:$<CONFIG:DEBUG>,"${CMAKE_CURRENT_LIST_DIR}/build/Debug/","${CMAKE_CURRENT_LIST_DIR}/build/Release/">
 )
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
@@ -210,4 +224,45 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     sndfile
     SDL3::SDL3
     imgui
+    fastgltf
 )
+
+# compile shaders
+set(SHADER_PATH "${CMAKE_CURRENT_LIST_DIR}/shaders")
+set(VS_SHADER "${SHADER_PATH}/vs.hlsl")
+set(PS_SHADER "${SHADER_PATH}/ps.hlsl")
+set(HLSL_SHADER_FILES ${VS_SHADER} ${PS_SHADER})
+
+set_source_files_properties(${VS_SHADER} PROPERTIES ShaderType "vs")
+set_source_files_properties(${PS_SHADER} PROPERTIES ShaderType "ps")
+set_source_files_properties(${HLSL_SHADER_FILES} PROPERTIES ShaderModel "5_0")
+
+set(SHADER_OUTPUT_DIR "${CMAKE_BINARY_DIR}/shaders")
+file(MAKE_DIRECTORY "${SHADER_OUTPUT_DIR}")
+
+foreach(FILE ${HLSL_SHADER_FILES})
+    get_filename_component(FILE_WE ${FILE} NAME_WE)
+    set(CSO_FILE "${SHADER_OUTPUT_DIR}/${FILE_WE}.cso")
+    set(PDB_FILE "${SHADER_OUTPUT_DIR}/${FILE_WE}.pdb") # it doesn't build without this
+    list(APPEND CSO_SHADER_FILES ${CSO_FILE})
+
+    get_source_file_property(shadertype ${FILE} ShaderType)
+    get_source_file_property(shadermodel ${FILE} ShaderModel)
+
+    add_custom_command(
+        OUTPUT ${CSO_FILE} ${PDB_FILE}
+        COMMAND fxc.exe /nologo /Emain /T${shadertype}_${shadermodel} $<IF:$<CONFIG:DEBUG>,/Od,/O1> /Zi
+                /Fo ${CSO_FILE} /Fd ${PDB_FILE} ${FILE}
+        DEPENDS ${FILE}
+        COMMENT "HLSL ${FILE}"
+        WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+        VERBATIM
+    )
+endforeach()
+
+add_custom_target(Shaders DEPENDS ${CSO_SHADER_FILES})
+add_dependencies(${PROJECT_NAME} Shaders)
+
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CSO_SHADER_FILES} $<TARGET_FILE_DIR:${PROJECT_NAME}>
+COMMAND_EXPAND_LISTS)

@@ -20,6 +20,8 @@ public:
 
     HWND GetHWND() const;
 
+    void GetWindowSize(uint32_t &width, uint32_t &height) const;
+
 private:
     SDL_Window *sdlWindow; // Sdl's window
     HWND hWnd;             // Windows' window

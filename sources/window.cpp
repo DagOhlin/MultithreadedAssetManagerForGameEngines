@@ -63,3 +63,14 @@ HWND Window::GetHWND() const
 {
     return this->hWnd;
 }
+
+void Window::GetWindowSize(uint32_t &width, uint32_t &height) const
+{
+    if (this->sdlWindow == nullptr)
+        throw std::runtime_error("SDL is not initialized?");
+
+    int w, h;
+    SDL_GetWindowSize(this->sdlWindow, &w, &h);
+    width = w;
+    height = h;
+}

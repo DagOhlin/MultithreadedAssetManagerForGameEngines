@@ -17,10 +17,10 @@ public:
     void Initialize();
     void ShutDown();
 
-    Texture *LoadTexture(GUID guid);
-    Mesh *LoadMesh(GUID guid);
+    Texture *LoadTexture(GE_GUID guid);
+    Mesh *LoadMesh(GE_GUID guid);
 
 private:
-    std::unordered_map<GUID, Mesh *> meshLibrary;
-    std::unordered_map<GUID, Texture *> textureLibrary;
+    std::unordered_map<GE_GUID, Mesh *> meshLibrary;
+    std::unordered_map<GE_GUID, Texture *> textureLibrary;
 };

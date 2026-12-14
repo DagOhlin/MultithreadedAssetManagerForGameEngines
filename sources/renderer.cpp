@@ -1,31 +1,116 @@
 #include "renderer.hpp"
 
 #include <format>
+#include "gltfLoader.hpp"
 
 void Renderer::Initialize(const Window &window)
 {
+    CreateViewport(window);
     CreateDeviceAndSwapchain(window);
     CreateRenderTarget();
+    CreateDepthBuffer(window);
+    LoadShaders();
+    CreateInputLayout();
+    CreateRasterizerState();
+    CreateSampler();
+
+    CreateCamera();
+    this->transform.Initialize(this->device.Get());
+
+    // temp load mesh
+    GLTFLoader gltfLoader;
+    auto filepath = (std::filesystem::path(PACKAGE_DIR) / "cube.gltf");
+    gltfLoader.LoadMesh(filepath, this->mesh);
+    std::cout << std::to_string(this->mesh.vertices.size()) << ", " << std::to_string(this->mesh.indices.size()) << std::endl;
+    for (size_t i = 0; i < this->mesh.vertices.size(); i++)
+    {
+        std::cout << "{" << std::to_string(this->mesh.vertices[i].pos[0]) << ", " << std::to_string(this->mesh.vertices[i].pos[1]) << ", " << std::to_string(this->mesh.vertices[i].pos[2]) << "}";
+    }
+    for (size_t i = 0; i < this->mesh.indices.size(); i++)
+    {
+        std::cout << "{" << std::to_string(this->mesh.indices[i]) << "}";
+    }
+    std::cout << std::endl;
+
+    this->mesh.GetVertexBuffer().Initialize(this->device.Get(), sizeof(Vertex), this->mesh.vertices.size(), this->mesh.vertices.data(), false);
+    this->mesh.GetIndexBuffer().Initialize(this->device.Get(), this->mesh.indices.size(), this->mesh.indices.data());
 }
 
 void Renderer::Shutdown()
 {
     // ComPtrs delete themselves when going out of scope
+
+    this->vertexShader.Shutdown();
+    this->pixelShader.Shutdown();
 }
 
 void Renderer::Render()
 {
-    // Sets rendertarget and clears it
+    // Set sampler
+    ID3D11SamplerState *s = this->sampler.GetSamplerState();
+    immediateContext->PSSetSamplers(0, 1, &s);
 
+    // Sets rendertarget and clears it
     const float clearColor[4] = {0, .5, .5, 1};
     ID3D11RenderTargetView *rtv = this->renderTargetView.Get();
-    this->immediateContext->OMSetRenderTargets(1, &rtv, nullptr);
+    this->immediateContext->OMSetRenderTargets(1, &rtv, this->depthBuffer.GetDepthStencilView());
     this->immediateContext->ClearRenderTargetView(rtv, clearColor);
+
+    // Clear depth stencil
+    this->immediateContext->ClearDepthStencilView(this->depthBuffer.GetDepthStencilView(), D3D11_CLEAR_DEPTH | D3D11_CLEAR_STENCIL, 1, 0);
+    this->immediateContext->OMSetDepthStencilState(this->depthBuffer.GetDepthStencilState(), 1);
+
+    // Bind shaders
+    this->vertexShader.BindShader(this->immediateContext.Get());
+    this->pixelShader.BindShader(this->immediateContext.Get());
+
+    // Set viewport
+    this->immediateContext->RSSetViewports(1, &this->viewport);
+
+    // Set input layout
+    this->immediateContext->IASetInputLayout(this->inputLayout.GetInputLayout());
+    this->immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+
+    // Bind camera
+    auto cameraMatrix = this->camera.GetCameraMatrix();
+    this->cameraBuffer.UpdateBuffer(this->immediateContext.Get(), &cameraMatrix);
+    ID3D11Buffer *buffer = this->cameraBuffer.GetBuffer();
+    this->immediateContext->VSSetConstantBuffers(0, 1, &buffer);
+
+    // Bind mesh
+    auto &vb = this->mesh.GetVertexBuffer();
+    UINT stride = vb.GetVertexSize();
+    ID3D11Buffer *vBuff = vb.GetBuffer();
+    UINT offset = 0;
+
+    this->immediateContext->IASetVertexBuffers(0, 1, &vBuff, &stride, &offset);
+    this->immediateContext->IASetIndexBuffer(this->mesh.GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
+
+    // Bind world matrix
+    auto &wmBuffer = this->transform.GetWorldMatrixBuffer();
+    ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
+    this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
+
+    // Drawcall
+    this->immediateContext->DrawIndexed(this->mesh.GetIndexBuffer().GetIndexCount(), 0, 0);
 }
 
 void Renderer::Present()
 {
     this->swapChain->Present(1, 0);
+}
+
+void Renderer::CreateViewport(const Window &window)
+{
+    uint32_t width, height;
+    window.GetWindowSize(width, height);
+
+    this->viewport.Width = static_cast<FLOAT>(width);
+    this->viewport.Height = static_cast<FLOAT>(height);
+    this->viewport.MinDepth = 0.0f;
+    this->viewport.MaxDepth = 1.0f;
+    this->viewport.TopLeftX = 0;
+    this->viewport.TopLeftY = 0;
 }
 
 void Renderer::CreateDeviceAndSwapchain(const Window &window)
@@ -56,7 +141,7 @@ void Renderer::CreateDeviceAndSwapchain(const Window &window)
 
     if (FAILED(hr))
     {
-        throw std::runtime_error("Failed to create device and swapchain, Error: " + hr);
+        throw std::runtime_error(std::format("Failed to create device and swapchain, HRESULT: 0x{:08X}", static_cast<unsigned long>(hr)).c_str());
     }
 }
 
@@ -66,14 +151,62 @@ void Renderer::CreateRenderTarget()
     HRESULT hr = this->swapChain->GetBuffer(0, IID_PPV_ARGS(&backBuffer));
     if (FAILED(hr))
     {
-        throw std::exception("Failed to get backbuffer!");
+        throw std::runtime_error("Failed to get backbuffer!");
     }
 
     HRESULT hr2 = this->device->CreateRenderTargetView(backBuffer, nullptr, &this->renderTargetView);
     if (FAILED(hr2))
     {
-        throw std::exception(std::format("Error creating render target view, HRESULT: 0x{:08X}", static_cast<unsigned long>(hr2)).c_str());
+        backBuffer->Release();
+        throw std::runtime_error(std::format("Error creating render target view, HRESULT: 0x{:08X}", static_cast<unsigned long>(hr2)).c_str());
     }
 
     backBuffer->Release();
+}
+
+void Renderer::CreateDepthBuffer(const Window &window)
+{
+    uint32_t width, height;
+    window.GetWindowSize(width, height);
+    this->depthBuffer.Initialize(this->device.Get(), width, height);
+}
+
+void Renderer::CreateInputLayout()
+{
+    this->inputLayout.PrepareInputLayout(3);
+
+    this->inputLayout.AddInputElement("POSITION", DXGI_FORMAT_R32G32B32_FLOAT);
+    this->inputLayout.AddInputElement("NORMAL", DXGI_FORMAT_R32G32B32_FLOAT);
+    this->inputLayout.AddInputElement("UV", DXGI_FORMAT_R32G32_FLOAT);
+
+    auto vsShader = this->vertexShader.GetShaderByteCode();
+    this->inputLayout.FinalizeInputLayout(this->device.Get(), vsShader.c_str(), vsShader.length());
+}
+
+void Renderer::CreateSampler()
+{
+    this->sampler.Initialize(this->device.Get(), D3D11_TEXTURE_ADDRESS_WRAP);
+}
+
+void Renderer::CreateRasterizerState()
+{
+    D3D11_RASTERIZER_DESC rastDesc;
+    ZeroMemory(&rastDesc, sizeof(rastDesc));
+    rastDesc.CullMode = D3D11_CULL_BACK;
+    rastDesc.DepthClipEnable = TRUE;
+    rastDesc.FillMode = D3D11_FILL_SOLID;
+    this->rasterizer.Initialize(this->device.Get(), &rastDesc);
+}
+
+void Renderer::LoadShaders()
+{
+    auto filepath = (std::filesystem::path(EXE_DIR));
+    this->vertexShader.Initialize(this->device.Get(), ShaderType::VERTEX_SHADER, (filepath / "vs.cso").string());
+    this->pixelShader.Initialize(this->device.Get(), ShaderType::PIXEL_SHADER, (filepath / "ps.cso").string());
+}
+
+void Renderer::CreateCamera()
+{
+    auto cameraMatrix = this->camera.GetCameraMatrix();
+    this->cameraBuffer.Initialize(this->device.Get(), sizeof(Camera::CameraMatrixContainer), &cameraMatrix, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
 }
