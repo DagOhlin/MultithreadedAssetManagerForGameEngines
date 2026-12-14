@@ -6,7 +6,6 @@
 typedef uint64_t GEGUID;
 
 #include <filesystem>
-constexpr AssetGuid INVALID_GUID = 0;
 
 class GUIDGenerator
 {

@@ -68,7 +68,7 @@ void Renderer::Render()
 
     // Bind mesh
     Mesh* mesh;
-    mesh = resourseManager.LoadMesh(1);
+    mesh = resourseManager.LoadMesh(15923733073835532261);
     auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();

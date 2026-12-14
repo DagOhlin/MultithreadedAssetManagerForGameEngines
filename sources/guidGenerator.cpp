@@ -1,4 +1,4 @@
-#include "guidGenerator.h"
+#include "guidGenerator.hpp"
 #include <atomic>
 #include <chrono>
 
@@ -27,13 +27,13 @@ uint64_t Mix(uint64_t x)
 std::atomic<uint64_t> g_counter{0};
 }
 
-AssetGuid GUIDGenerator::GetGUID(const std::filesystem::path& fileName)
+GEGUID GUIDGenerator::GetGUID(const std::filesystem::path& fileName)
 {
     const uint64_t pathHash = HashString(fileName.lexically_normal().generic_string());
     const uint64_t now = static_cast<uint64_t>( std::chrono::system_clock::now().time_since_epoch().count());
     const uint64_t count = g_counter.fetch_add(1, std::memory_order_relaxed);
 
-    AssetGuid guid = Mix(pathHash ^ Mix(now) ^ Mix(count));
-    if (guid == INVALID_GUID) {return 1;} // INVALID_GUID is 0
+    GEGUID guid = Mix(pathHash ^ Mix(now) ^ Mix(count));
+    if (guid == 0) {return 1;} // INVALID_GUID is 0
     else{return guid;}
 }

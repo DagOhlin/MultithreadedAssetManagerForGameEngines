@@ -206,10 +206,9 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
 
         zip_int64_t index = zip_file_add(za, name.c_str(), src, ZIP_FL_OVERWRITE);
         if (index < 0) { zip_source_free(src); std::cerr << "Can't add " << name << '\n'; continue; }
-        static int i = 0;
-        i++;
+        
         header.push_back({
-            {"guid",  i},
+            {"guid",  GUIDGenerator::GetGUID(name)},
             {"index", index},
             {"name",  name},
             {"size",  size},

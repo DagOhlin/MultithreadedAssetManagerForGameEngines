@@ -25,7 +25,7 @@ void Game::Run()
     Renderer renderer;
     renderer.Initialize(window);
     resourseManager.Initialize(renderer.getDevice());
-    resourseManager.LoadMesh(1);
+    
     // main loop
     bool running = true;
     while (running)
