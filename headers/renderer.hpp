@@ -25,6 +25,8 @@ public:
     void Render();
     void Present();
 
+    ID3D11Device* getDevice();
+
 private:
     Microsoft::WRL::ComPtr<ID3D11Device> device;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> immediateContext;
@@ -39,7 +41,7 @@ private:
     Shader vertexShader;
     Shader pixelShader;
 
-    Mesh mesh;
+    Mesh* mesh;
     Camera camera;
     ConstantBuffer cameraBuffer;
     Transform transform;
