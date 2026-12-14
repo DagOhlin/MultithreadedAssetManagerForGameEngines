@@ -17,6 +17,11 @@ void Renderer::Initialize(const Window &window)
 
     CreateCamera();
     this->transform.Initialize(this->device.Get());
+
+    TextureLoader texLoader;
+    auto filepath = (std::filesystem::path(PACKAGE_DIR) / "gibson.jpg").string();
+    texLoader.LoadTexture(filepath, this->texture);
+    this->texture.Initialize(this->device.Get());
 }
 
 void Renderer::Shutdown()
@@ -32,6 +37,10 @@ void Renderer::Render()
     // Set sampler
     ID3D11SamplerState *s = this->sampler.GetSamplerState();
     immediateContext->PSSetSamplers(0, 1, &s);
+
+    // Temp bind texture
+    ID3D11ShaderResourceView *srv = this->texture.GetShaderResourceView();
+    this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
     // Sets rendertarget and clears it
     const float clearColor[4] = {0, .5, .5, 1};

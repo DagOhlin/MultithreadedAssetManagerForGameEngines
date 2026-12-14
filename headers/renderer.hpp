@@ -12,6 +12,7 @@
 #include "camera.hpp"
 #include "constantBuffer.hpp"
 #include "transform.hpp"
+#include "textureLoader.hpp"
 
 class Renderer
 {
@@ -25,7 +26,7 @@ public:
     void Render();
     void Present();
 
-    ID3D11Device* getDevice();
+    ID3D11Device *getDevice();
 
 private:
     Microsoft::WRL::ComPtr<ID3D11Device> device;
@@ -41,10 +42,10 @@ private:
     Shader vertexShader;
     Shader pixelShader;
 
-    Mesh* mesh;
     Camera camera;
     ConstantBuffer cameraBuffer;
     Transform transform;
+    Texture texture;
 
     void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);
