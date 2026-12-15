@@ -11,7 +11,7 @@ Transform::WorldMatrixContainer Transform::GetWorldMatrix()
     WorldMatrixContainer matrix{};
 
     // Create the scaling, rotation, and translation matrices
-    DirectX::XMMATRIX scaleMatrix = DirectX::XMMatrixScalingFromVector(DirectX::XMVectorSet(1.0, 1.0, 1.0, 0.0));
+    DirectX::XMMATRIX scaleMatrix = DirectX::XMMatrixScalingFromVector(DirectX::XMVectorSet(2.0, 2.0, 2.0, 0.0));
     DirectX::XMMATRIX rotationMatrix = DirectX::XMMatrixRotationQuaternion(DirectX::XMVectorSet(0.0, 0.0, 0.0, 1.0));
     DirectX::XMMATRIX translationMatrix = DirectX::XMMatrixTranslationFromVector(DirectX::XMVectorSet(0.0, 0.0, 0.0, 0.0));
 
