@@ -14,10 +14,10 @@
 
 using json = nlohmann::json;
 
-
 #include "guidGenerator.hpp"
 
-enum AssetType{
+enum AssetType
+{
     TEXTURE,
     MESH,
     AUDIO
@@ -26,13 +26,12 @@ enum AssetType{
 struct AssetLocation
 {
     std::string assetDisplayName;
-    GEGUID  guid;
+    GEGUID guid;
     AssetType assetType;
-    std::string packagePath;      
-    zip_uint64_t indexInPackage;  
-    zip_uint64_t size; 
+    std::string packagePath;
+    zip_uint64_t indexInPackage;
+    zip_uint64_t size;
 };
-
 
 class ResourceManager
 {
@@ -40,13 +39,11 @@ public:
     ResourceManager();
     ~ResourceManager();
 
-    void Initialize(ID3D11Device* borrowedDevice);
+    void Initialize(ID3D11Device *borrowedDevice);
     void ShutDown();
 
     Texture *LoadTexture(GEGUID guid);
     Mesh *LoadMesh(GEGUID guid);
-
-   
 
 private:
     std::unordered_map<GEGUID, Mesh *> meshLibrary;
@@ -56,14 +53,12 @@ private:
     PoolAllocator assetPool;
     GLTFLoader gltfLoader;
 
-    ID3D11Device* borrowedDevice;
-
+    ID3D11Device *borrowedDevice;
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
     void runPackager();
-    void* LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
-    
+    void *LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
 };
 
-inline ResourceManager resourseManager;
+inline ResourceManager resourceManager;

@@ -12,6 +12,7 @@
 #include "camera.hpp"
 #include "constantBuffer.hpp"
 #include "transform.hpp"
+#include "textureLoader.hpp"
 
 class Renderer
 {
@@ -41,10 +42,10 @@ private:
     Shader vertexShader;
     Shader pixelShader;
 
-    Mesh* mesh;
     Camera camera;
     ConstantBuffer cameraBuffer;
     Transform transform;
+    Texture texture;
 
     void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);
