@@ -64,6 +64,11 @@ HWND Window::GetHWND() const
     return this->hWnd;
 }
 
+SDL_Window *Window::getSDLWindow()
+{
+    return this->sdlWindow;
+}
+
 void Window::GetWindowSize(uint32_t &width, uint32_t &height) const
 {
     if (this->sdlWindow == nullptr)

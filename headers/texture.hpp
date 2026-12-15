@@ -5,6 +5,13 @@
 
 #include "common.hpp"
 
+
+struct GETextureHeader   // for the .getex file
+{
+    uint32_t width;
+    uint32_t height;
+};
+
 struct Texture
 {
 public:

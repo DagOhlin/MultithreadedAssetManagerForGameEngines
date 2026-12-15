@@ -71,7 +71,7 @@ void Renderer::Render()
 
     // Bind mesh
     Mesh *mesh;
-    mesh = resourceManager.LoadMesh(15923733073835532261);
+    mesh = resourceManager.LoadMesh(7182747877446379150);
     auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();
@@ -97,6 +97,11 @@ void Renderer::Present()
 ID3D11Device *Renderer::getDevice()
 {
     return this->device.Get();
+}
+
+ID3D11DeviceContext *Renderer::getContext()
+{
+    return this->immediateContext.Get();
 }
 
 void Renderer::CreateViewport(const Window &window)

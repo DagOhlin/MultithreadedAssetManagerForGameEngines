@@ -11,6 +11,7 @@
 #include "json.hpp"
 #include "poolAllocator.hpp"
 #include "gltfLoader.hpp"
+#include "textureLoader.hpp"
 
 using json = nlohmann::json;
 
@@ -52,6 +53,7 @@ private:
 
     PoolAllocator assetPool;
     GLTFLoader gltfLoader;
+    TextureLoader textureLoader;
 
     ID3D11Device *borrowedDevice;
 

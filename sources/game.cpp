@@ -18,15 +18,19 @@ void Game::Run()
 
     Renderer renderer;
     renderer.Initialize(window);
+    
+    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
     resourceManager.Initialize(renderer.getDevice());
 
     // main loop
     bool running = true;
     while (running)
     {
+        this->imguiManager.imguiAtFrameStart();
         running = window.HandleEvents();
 
         renderer.Render();
+        this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
     }
 
