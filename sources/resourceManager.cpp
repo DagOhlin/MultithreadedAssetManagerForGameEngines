@@ -27,19 +27,25 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
     auto textureLibIterator = textureLibrary.find(guid);
     if (textureLibIterator != textureLibrary.end())
-    {
         return textureLibIterator->second;
-    }
 
     auto locationIterator = assetInPackageLocations.find(guid);
-    void* rawAssetData;
-    if (locationIterator != assetInPackageLocations.end())
-    {
-       rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::TEXTURE);
-    }
-    else{
+    if (locationIterator == assetInPackageLocations.end())
         throw std::runtime_error("asset not found in packages");
-    }
+    if (locationIterator->second.assetType != TEXTURE)
+        throw std::runtime_error("GUID is not a texture");
+
+    void* rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::TEXTURE);
+    if (!rawAssetData) return nullptr;
+
+    auto* h = static_cast<GETextureHeader*>(rawAssetData);
+    auto* pixels = reinterpret_cast<unsigned char*>(h + 1);
+
+    Texture* texture = new Texture();
+    texture->Initialize(this->borrowedDevice, pixels, h->width, h->height);   
+
+    textureLibrary[guid] = texture;
+    return texture;
 }
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
@@ -191,11 +197,23 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             src  = zip_source_buffer(za, out.data(), out.size(), 0);
             size = out.size();
         }
-        else if (fileExtension == ".texture" || fileExtension == ".audio")
+        else if (fileExtension == ".jpg" || fileExtension == ".png")
         {
-            type = (fileExtension == ".texture") ? "Texture" : "Audio";
-            src  = zip_source_file(za, entry.path().string().c_str(), 0, 0);
-            size = fs::file_size(entry.path());
+            type = "Texture";
+            name = entry.path().stem().string() + ".getex";
+
+            Texture texture;
+            try { textureLoader.LoadTexture(entry.path(), texture); }
+            catch (std::exception& e) { std::cerr << "Can't convert " << name << ": " << e.what() << '\n'; continue; }
+
+            GETextureHeader textureHeader{ texture.width, texture.height };
+
+            std::vector<char>& out = convertedAssets.emplace_back(sizeof(textureHeader) + texture.textureData.size());
+            memcpy(out.data(),                         &textureHeader,               sizeof(textureHeader));
+            memcpy(out.data() + sizeof(textureHeader), texture.textureData.data(),   texture.textureData.size());
+
+            src  = zip_source_buffer(za, out.data(), out.size(), 0);
+            size = out.size();
         }
         else
         {
