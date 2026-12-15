@@ -36,8 +36,6 @@ void Texture::Initialize(ID3D11Device *device)
 
     if (FAILED(hr2))
         throw std::runtime_error("Failed to create Shader Resource View");
-
-    texture->Release();
 }
 
 void Texture::Initialize(ID3D11Device *device, unsigned char *data, unsigned int width, unsigned int height)
