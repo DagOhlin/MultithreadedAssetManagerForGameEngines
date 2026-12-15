@@ -7,6 +7,7 @@
 
 #include "window.hpp"
 #include "renderer.hpp"
+#include "resourceManager.hpp"
 #include "audioManager.hpp"
 
 void Game::Run()
@@ -18,6 +19,9 @@ void Game::Run()
 
     Renderer renderer;
     renderer.Initialize(window);
+    
+    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
+    resourceManager.Initialize(renderer.getDevice());
 
     AudioManager audioManager;
     audioManager.Initialize();
@@ -37,9 +41,11 @@ void Game::Run()
     bool running = true;
     while (running)
     {
+        this->imguiManager.imguiAtFrameStart();
         running = window.HandleEvents();
 
         renderer.Render();
+        this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 
         audioManager.Update();
@@ -49,4 +55,5 @@ void Game::Run()
     audioManager.ShutDown();
     renderer.Shutdown();
     window.Shutdown();
+    resourceManager.ShutDown();
 }

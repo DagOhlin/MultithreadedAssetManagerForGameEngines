@@ -8,6 +8,11 @@
 #include "sampler.hpp"
 #include "rasterizerState.hpp"
 #include "shader.hpp"
+#include "mesh.hpp"
+#include "camera.hpp"
+#include "constantBuffer.hpp"
+#include "transform.hpp"
+#include "textureLoader.hpp"
 
 class Renderer
 {
@@ -21,11 +26,15 @@ public:
     void Render();
     void Present();
 
+    ID3D11Device* getDevice();
+    ID3D11DeviceContext* getContext();
 private:
     Microsoft::WRL::ComPtr<ID3D11Device> device;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> immediateContext;
     Microsoft::WRL::ComPtr<IDXGISwapChain> swapChain;
     Microsoft::WRL::ComPtr<ID3D11RenderTargetView> renderTargetView;
+    D3D11_VIEWPORT viewport;
+
     DepthBuffer depthBuffer;
     InputLayout inputLayout;
     Sampler sampler;
@@ -33,6 +42,12 @@ private:
     Shader vertexShader;
     Shader pixelShader;
 
+    Camera camera;
+    ConstantBuffer cameraBuffer;
+    Transform transform;
+    Texture texture;
+
+    void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);
     void CreateRenderTarget();
     void CreateDepthBuffer(const Window &window);
@@ -40,4 +55,6 @@ private:
     void CreateSampler();
     void CreateRasterizerState();
     void LoadShaders();
+
+    void CreateCamera();
 };

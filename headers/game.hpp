@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include "imGuiManager.hpp"
+
 
 enum class AllocatorType
 {
@@ -24,6 +26,6 @@ public:
     void Run();
 
 private:
-
+    ImguiManager imguiManager;
    
 };

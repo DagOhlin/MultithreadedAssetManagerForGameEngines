@@ -131,9 +131,9 @@ void GLTFLoader::LoadMesh(std::filesystem::path path, Mesh &returnMesh)
     // return
     returnMesh.vertices.reserve(vertices.size());
     returnMesh.vertices.insert(returnMesh.vertices.end(), vertices.size(), {});
-    memmove(returnMesh.vertices.data(), vertices.data(), vertices.size());
+    returnMesh.vertices = std::move(vertices);
 
     returnMesh.indices.reserve(indices.size());
     returnMesh.indices.insert(returnMesh.indices.end(), indices.size(), 0);
-    memmove(returnMesh.indices.data(), indices.data(), indices.size());
+    returnMesh.indices = std::move(indices);
 }
