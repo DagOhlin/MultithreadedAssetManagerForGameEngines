@@ -96,6 +96,11 @@ ID3D11Device *Renderer::getDevice()
     return this->device.Get();
 }
 
+ID3D11DeviceContext *Renderer::getContext()
+{
+    return this->immediateContext.Get();
+}
+
 void Renderer::CreateViewport(const Window &window)
 {
     uint32_t width, height;

@@ -1,16 +1,15 @@
 #include "imguiManager.hpp"
 
-ImguiManager::ImguiManager(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* immediateContext) {
-	this->InitalizeImgui(hwnd, device, immediateContext);
-}
+
 
 ImguiManager::~ImguiManager() {
 	ImGui_ImplDX11_Shutdown();
-	ImGui_ImplWin32_Shutdown();
+	
+    ImGui_ImplSDL3_Shutdown();
 	ImGui::DestroyContext();
 }
 
-void ImguiManager::InitalizeImgui(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* immediateContext) {
+void ImguiManager::InitalizeImgui(HWND hwnd, ID3D11Device* device, ID3D11DeviceContext* immediateContext, Window& windowRef) {
 	// Setup Dear ImGui context
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
@@ -20,7 +19,8 @@ void ImguiManager::InitalizeImgui(HWND hwnd, ID3D11Device* device, ID3D11DeviceC
 	//io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;         // IF using Docking Branch
 
 	// Setup Platform/Renderer backends
-	ImGui_ImplWin32_Init(hwnd);
+	
+    ImGui_ImplSDL3_InitForD3D(windowRef.getSDLWindow());
 	ImGui_ImplDX11_Init(device, immediateContext);
 }
 
@@ -28,7 +28,7 @@ void ImguiManager::imguiAtFrameStart() {
 	// (Your code process and dispatch Win32 messages)
 // Start the Dear ImGui frame
 	ImGui_ImplDX11_NewFrame();
-	ImGui_ImplWin32_NewFrame();
+    ImGui_ImplSDL3_NewFrame();
 	ImGui::NewFrame();
 	//ImGui::ShowDemoWindow(); // Show demo window! :)
 }

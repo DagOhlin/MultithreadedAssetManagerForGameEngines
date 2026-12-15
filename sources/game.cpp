@@ -8,7 +8,6 @@
 #include "window.hpp"
 #include "renderer.hpp"
 #include "resourceManager.hpp"
-#include "imGuiManager.hpp"
 
 void Game::Run()
 {
@@ -25,7 +24,7 @@ void Game::Run()
     Renderer renderer;
     renderer.Initialize(window);
     resourseManager.Initialize(renderer.getDevice());
-    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.GetDevice(), renderer.GetContext());
+    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
     // main loop
     bool running = true;
     while (running)

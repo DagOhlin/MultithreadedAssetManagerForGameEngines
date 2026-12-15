@@ -5,6 +5,8 @@
 #include <random>
 #include <algorithm>
 #include <cstdint>
+#include "imGuiManager.hpp"
+
 
 enum class AllocatorType
 {
@@ -23,6 +25,6 @@ public:
     void Run();
 
 private:
-
+    ImguiManager imguiManager;
    
 };
