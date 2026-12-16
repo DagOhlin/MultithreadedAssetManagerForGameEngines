@@ -85,6 +85,18 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
 }
 
+MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
+{
+    auto musicTrackLibIterator = musicTrackLibrary.find(guid);
+    if (musicTrackLibIterator != musicTrackLibrary.end())
+    {
+        return musicTrackLibIterator->second;
+    }
+
+    std::cerr << "Could not find music track with guid: " << guid << '\n';
+    return nullptr;
+}
+
 void ResourceManager::readAndLogAllPackages()
 {
     for (auto& entry : std::filesystem::directory_iterator(PACKAGE_DIR))
@@ -214,6 +226,26 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
 
             src  = zip_source_buffer(za, out.data(), out.size(), 0);
             size = out.size();
+        }
+        else if (fileExtension == ".wav")
+        {
+            MusicTrack* track = new MusicTrack();
+            name = entry.path().string() + ".wav";
+
+            try
+            {
+                track->LoadFile(name);
+            }
+            catch (std::exception& e)
+            { 
+                delete track;
+                std::cerr << "Can't load music track: " << name << ": " << e.what() << '\n'; continue;
+            }
+
+            GEGUID guid = GUIDGenerator::GetGUID(name);
+            this->musicTrackLibrary[guid] = track;
+
+            std::cout << "MusicTrack guid: " << guid << std::endl;
         }
         else
         {

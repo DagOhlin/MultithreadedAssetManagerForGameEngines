@@ -12,6 +12,7 @@
 #include "poolAllocator.hpp"
 #include "gltfLoader.hpp"
 #include "textureLoader.hpp"
+#include "musicTrack.hpp"
 
 using json = nlohmann::json;
 
@@ -46,9 +47,13 @@ public:
     Texture *LoadTexture(GEGUID guid);
     Mesh *LoadMesh(GEGUID guid);
 
+    //no, this doesn't load the music file, only a "manager" for streaming from that specific file
+    MusicTrack* LoadMusicTrack(GEGUID guid);
+
 private:
     std::unordered_map<GEGUID, Mesh *> meshLibrary;
     std::unordered_map<GEGUID, Texture *> textureLibrary;
+    std::unordered_map<GEGUID, MusicTrack *> musicTrackLibrary;
     std::unordered_map<GEGUID, AssetLocation> assetInPackageLocations;
 
     PoolAllocator assetPool;

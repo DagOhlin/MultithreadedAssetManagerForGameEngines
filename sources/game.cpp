@@ -26,16 +26,13 @@ void Game::Run()
     AudioManager audioManager;
     audioManager.Initialize();
     
-    auto musicPath1 = (std::filesystem::path(PACKAGE_DIR) / "LethalContact.wav").string();
-    auto musicPath2 = (std::filesystem::path(PACKAGE_DIR) / "Sneak16.wav").string();
-    auto musicPath3 = (std::filesystem::path(PACKAGE_DIR) / "WaitingForActionDemo.wav").string();
-    MusicTrack* music1 = audioManager.LoadMusicTrack(musicPath1);
-    MusicTrack* music2 = audioManager.LoadMusicTrack(musicPath2);
-    MusicTrack* music3 = audioManager.LoadMusicTrack(musicPath3);
+    // MusicTrack* music1 = resourceManager.LoadMusicTrack(musicPath1);
+    // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
+    // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
 
-    music1->Play();
-    music2->Play();
-    music3->Play();
+    // music1->Play();
+    // music2->Play();
+    // music3->Play();
 
     // main loop
     bool running = true;
@@ -47,8 +44,6 @@ void Game::Run()
         renderer.Render();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
-
-        audioManager.Update();
     }
 
     // cleanup
