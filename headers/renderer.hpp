@@ -45,7 +45,7 @@ private:
     Camera camera;
     ConstantBuffer cameraBuffer;
     Transform transform;
-    Texture texture;
+    
 
     void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);
