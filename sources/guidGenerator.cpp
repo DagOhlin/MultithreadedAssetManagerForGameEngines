@@ -1,6 +1,7 @@
 #include "guidGenerator.hpp"
 #include <atomic>
 #include <chrono>
+#include <random>
 
 namespace {
 
@@ -27,16 +28,10 @@ uint64_t Mix(uint64_t x)
 std::atomic<uint64_t> g_counter{0};
 }
 
-GEGUID GUIDGenerator::GetGUID(const std::filesystem::path& fileName)
+GEGUID GUIDGenerator::GetGUID(const std::filesystem::path& fileName, const size_t size)
 {
     const uint64_t pathHash = HashString(fileName.lexically_normal().generic_string());
 
-    std::error_code ec;
-    const auto ftime = std::filesystem::last_write_time(fileName, ec);
-    if (ec)
-        return INVALIDGUID; // if file is missing/unreadable, not my problem
-
-    const uint64_t stamp = static_cast<uint64_t>(ftime.time_since_epoch().count());
-    const GEGUID guid = Mix(pathHash ^ Mix(stamp));
+    const GEGUID guid = Mix(pathHash ^ Mix(static_cast<uint64_t>(size)));
     return guid == INVALIDGUID ? 1 : guid;
 }

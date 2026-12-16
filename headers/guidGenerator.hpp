@@ -16,5 +16,5 @@ public:
     ~GUIDGenerator() = default;
 
     public:
-        static GEGUID GetGUID(const std::filesystem::path& fileName);
+        static GEGUID GetGUID(const std::filesystem::path& fileName, const size_t size);
 };
