@@ -35,7 +35,7 @@ void Renderer::Render()
 
     // Temp bind texture
     Texture *texture;
-    texture = resourceManager.LoadTexture(16921963565668771267);
+    texture = resourceManager.LoadTexture(1631192967293076662);
     ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
     this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
@@ -68,7 +68,7 @@ void Renderer::Render()
 
     // Bind mesh
     Mesh *mesh;
-    mesh = resourceManager.LoadMesh(7631226562761787856);
+    mesh = resourceManager.LoadMesh(3952208669642075737);
     auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();
