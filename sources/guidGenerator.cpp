@@ -34,9 +34,9 @@ GEGUID GUIDGenerator::GetGUID(const std::filesystem::path& fileName)
     std::error_code ec;
     const auto ftime = std::filesystem::last_write_time(fileName, ec);
     if (ec)
-        return INVALID_GUID; // if file is missing/unreadable, not my problem
+        return INVALIDGUID; // if file is missing/unreadable, not my problem
 
     const uint64_t stamp = static_cast<uint64_t>(ftime.time_since_epoch().count());
-    const AssetGuid guid = Mix(pathHash ^ Mix(stamp));
-    return guid == INVALID_GUID ? 1 : guid;
+    const GEGUID guid = Mix(pathHash ^ Mix(stamp));
+    return guid == INVALIDGUID ? 1 : guid;
 }
