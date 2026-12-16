@@ -197,19 +197,24 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         zip_source_t *src = nullptr;
         zip_uint64_t size = 0;
 
-        if (fileExtension == ".glb")
+        if (fileExtension == ".glb" || fileExtension == ".obj")
         {
             type = "Mesh";
-
-            Mesh mesh;
             name = entry.path().stem().string() + ".gemesh";
+
+            MeshLoader* meshLoader;
+                if (fileExtension == ".obj")
+                    meshLoader = &objLoader;
+                else
+                    meshLoader = &gltfLoader;
+            Mesh mesh;
             try
             {
-                gltfLoader.LoadMesh(entry.path(), mesh);
+                meshLoader->LoadMesh(entry.path(), mesh);
             }
             catch (std::exception &e)
             {
-                std::cerr << "Can't convert in gltf loader" << name << ": " << e.what() << '\n';
+                std::cerr << "Can't convert " << name << ": " << e.what() << '\n';
                 continue;
             }
 
