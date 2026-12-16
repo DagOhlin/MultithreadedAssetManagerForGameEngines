@@ -214,11 +214,11 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             type = "Mesh";
             name = entry.path().stem().string() + ".gemesh";
 
-            MeshLoader* meshLoader;
-                if (fileExtension == ".obj")
-                    meshLoader = &objLoader;
-                else
-                    meshLoader = &gltfLoader;
+            MeshLoader *meshLoader;
+            if (fileExtension == ".obj")
+                meshLoader = &objLoader;
+            else
+                meshLoader = &gltfLoader;
             Mesh mesh;
             try
             {
@@ -269,20 +269,21 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         }
         else if (fileExtension == ".wav")
         {
-            MusicTrack* track = new MusicTrack();
+            MusicTrack *track = new MusicTrack();
             name = entry.path().string() + ".wav";
 
             try
             {
                 track->LoadFile(name);
             }
-            catch (std::exception& e)
-            { 
+            catch (std::exception &e)
+            {
                 delete track;
-                std::cerr << "Can't load music track: " << name << ": " << e.what() << '\n'; continue;
+                std::cerr << "Can't load music track: " << name << ": " << e.what() << '\n';
+                continue;
             }
 
-            GEGUID guid = GUIDGenerator::GetGUID(name);
+            GEGUID guid = GUIDGenerator::GetGUID(name, size);
             this->musicTrackLibrary[guid] = track;
 
             std::cout << "MusicTrack guid: " << guid << std::endl;
@@ -306,7 +307,7 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             continue;
         }
 
-        header.push_back({{"guid", GUIDGenerator::GetGUID(name)},
+        header.push_back({{"guid", GUIDGenerator::GetGUID(name, size)},
                           {"index", index},
                           {"name", name},
                           {"size", size},
