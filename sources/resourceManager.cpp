@@ -87,6 +87,18 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     return mesh;
 }
 
+MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
+{
+    auto musicTrackLibIterator = musicTrackLibrary.find(guid);
+    if (musicTrackLibIterator != musicTrackLibrary.end())
+    {
+        return musicTrackLibIterator->second;
+    }
+
+    std::cerr << "Could not find music track with guid: " << guid << '\n';
+    return nullptr;
+}
+
 void ResourceManager::readAndLogAllPackages()
 {
     for (auto &entry : std::filesystem::directory_iterator(PACKAGE_DIR))
@@ -197,19 +209,24 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         zip_source_t *src = nullptr;
         zip_uint64_t size = 0;
 
-        if (fileExtension == ".glb")
+        if (fileExtension == ".glb" || fileExtension == ".obj")
         {
             type = "Mesh";
-
-            Mesh mesh;
             name = entry.path().stem().string() + ".gemesh";
+
+            MeshLoader* meshLoader;
+                if (fileExtension == ".obj")
+                    meshLoader = &objLoader;
+                else
+                    meshLoader = &gltfLoader;
+            Mesh mesh;
             try
             {
-                gltfLoader.LoadMesh(entry.path(), mesh);
+                meshLoader->LoadMesh(entry.path(), mesh);
             }
             catch (std::exception &e)
             {
-                std::cerr << "Can't convert in gltf loader" << name << ": " << e.what() << '\n';
+                std::cerr << "Can't convert " << name << ": " << e.what() << '\n';
                 continue;
             }
 
@@ -249,6 +266,26 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
 
             src = zip_source_buffer(za, out.data(), out.size(), 0);
             size = out.size();
+        }
+        else if (fileExtension == ".wav")
+        {
+            MusicTrack* track = new MusicTrack();
+            name = entry.path().string() + ".wav";
+
+            try
+            {
+                track->LoadFile(name);
+            }
+            catch (std::exception& e)
+            { 
+                delete track;
+                std::cerr << "Can't load music track: " << name << ": " << e.what() << '\n'; continue;
+            }
+
+            GEGUID guid = GUIDGenerator::GetGUID(name);
+            this->musicTrackLibrary[guid] = track;
+
+            std::cout << "MusicTrack guid: " << guid << std::endl;
         }
         else
         {
@@ -428,5 +465,18 @@ void ResourceManager::AgeResources()
     for (auto keyvalue : this->timeSinceAccessed)
     {
         keyvalue.second++;
+    }
+}
+
+std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
+{
+    auto assetIterator = this->assetInPackageLocations.find(guid);
+    if (assetIterator != this->assetInPackageLocations.end())
+    {
+        return this->assetInPackageLocations.at(guid).assetDisplayName;
+    }
+    else
+    {
+        throw std::runtime_error("Invalid GUID");
     }
 }

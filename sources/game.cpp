@@ -8,6 +8,7 @@
 #include "window.hpp"
 #include "renderer.hpp"
 #include "resourceManager.hpp"
+#include "audioManager.hpp"
 
 void Game::Run()
 {
@@ -21,6 +22,17 @@ void Game::Run()
 
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
     resourceManager.Initialize(renderer.getDevice());
+
+    AudioManager audioManager;
+    audioManager.Initialize();
+    
+    // MusicTrack* music1 = resourceManager.LoadMusicTrack(musicPath1);
+    // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
+    // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
+
+    // music1->Play();
+    // music2->Play();
+    // music3->Play();
 
     // main loop
     bool running = true;
@@ -37,6 +49,7 @@ void Game::Run()
     }
 
     // cleanup
+    audioManager.ShutDown();
     renderer.Shutdown();
     window.Shutdown();
     resourceManager.ShutDown();
