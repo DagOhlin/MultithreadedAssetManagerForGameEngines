@@ -12,6 +12,7 @@ public:
     ~Transform() = default;
 
     void Initialize(ID3D11Device *device);
+    void Update(ID3D11DeviceContext *context);
 
     struct alignas(16) WorldMatrixContainer
     {

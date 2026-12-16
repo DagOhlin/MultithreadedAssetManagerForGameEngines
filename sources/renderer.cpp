@@ -17,8 +17,6 @@ void Renderer::Initialize(const Window &window)
 
     CreateCamera();
     this->transform.Initialize(this->device.Get());
-
-    
 }
 
 void Renderer::Shutdown()
@@ -36,8 +34,8 @@ void Renderer::Render()
     immediateContext->PSSetSamplers(0, 1, &s);
 
     // Temp bind texture
-    Texture* texture;
-    texture = resourceManager.LoadTexture(6820117833597651535);
+    Texture *texture;
+    texture = resourceManager.LoadTexture(16921963565668771267);
     ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
     this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
@@ -70,7 +68,7 @@ void Renderer::Render()
 
     // Bind mesh
     Mesh *mesh;
-    mesh = resourceManager.LoadMesh(6985482018530935771);
+    mesh = resourceManager.LoadMesh(7631226562761787856);
     auto &vb = mesh->GetVertexBuffer();
     UINT stride = vb.GetVertexSize();
     ID3D11Buffer *vBuff = vb.GetBuffer();
@@ -80,6 +78,7 @@ void Renderer::Render()
     this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
     // Bind world matrix
+    this->transform.Update(this->immediateContext.Get());
     auto &wmBuffer = this->transform.GetWorldMatrixBuffer();
     ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
     this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
