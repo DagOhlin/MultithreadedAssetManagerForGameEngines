@@ -430,3 +430,16 @@ void ResourceManager::AgeResources()
         keyvalue.second++;
     }
 }
+
+std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
+{
+    auto assetIterator = this->assetInPackageLocations.find(guid);
+    if (assetIterator != this->assetInPackageLocations.end())
+    {
+        return this->assetInPackageLocations.at(guid).assetDisplayName;
+    }
+    else
+    {
+        throw std::runtime_error("Invalid GUID");
+    }
+}
