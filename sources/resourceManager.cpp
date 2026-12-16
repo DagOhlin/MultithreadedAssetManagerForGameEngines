@@ -10,7 +10,7 @@ ResourceManager::~ResourceManager()
 {
 }
 
-void ResourceManager::Initialize(ID3D11Device* borrowedDevice)
+void ResourceManager::Initialize(ID3D11Device *borrowedDevice)
 {
     this->borrowedDevice = borrowedDevice;
     this->assetPool.Initialize((1 << 20) * 4, 100);
@@ -35,54 +35,56 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
     if (locationIterator->second.assetType != TEXTURE)
         throw std::runtime_error("GUID is not a texture");
 
-    void* rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::TEXTURE);
-    if (!rawAssetData) return nullptr;
+    void *rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::TEXTURE);
+    if (!rawAssetData)
+        return nullptr;
 
-    auto* h = static_cast<GETextureHeader*>(rawAssetData);
-    auto* pixels = reinterpret_cast<unsigned char*>(h + 1);
+    auto *h = static_cast<GETextureHeader *>(rawAssetData);
+    auto *pixels = reinterpret_cast<unsigned char *>(h + 1);
 
-    Texture* texture = new Texture();
-    texture->Initialize(this->borrowedDevice, pixels, h->width, h->height);   
+    Texture *texture = new Texture();
+    texture->Initialize(this->borrowedDevice, pixels, h->width, h->height);
 
     textureLibrary[guid] = texture;
+    this->timeSinceAccessed[guid] = 0;
     return texture;
 }
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
-    
-    
+
     auto meshLibIterator = meshLibrary.find(guid);
     if (meshLibIterator != meshLibrary.end())
     {
         return meshLibIterator->second;
     }
     auto locationIterator = assetInPackageLocations.find(guid);
-    void* rawAssetData;
+    void *rawAssetData;
     if (locationIterator == assetInPackageLocations.end())
         throw std::runtime_error("asset not found in packages");
     if (locationIterator->second.assetType != MESH)
         throw std::runtime_error("GUID is not a mesh");
     if (locationIterator != assetInPackageLocations.end())
     {
-       rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::MESH);
+        rawAssetData = this->LoadAssetToMemory(locationIterator->second, AssetType::MESH);
     }
-    else{
+    else
+    {
         throw std::runtime_error("asset not found in packages");
     }
 
-    Mesh* mesh = new Mesh();
-    auto* h = static_cast<GEMeshHeader*>(rawAssetData);
-    auto* v = reinterpret_cast<Vertex*>(h + 1);
-    auto* i = reinterpret_cast<uint32_t*>(v + h->vertexCount);
+    Mesh *mesh = new Mesh();
+    auto *h = static_cast<GEMeshHeader *>(rawAssetData);
+    auto *v = reinterpret_cast<Vertex *>(h + 1);
+    auto *i = reinterpret_cast<uint32_t *>(v + h->vertexCount);
     mesh->vertices.assign(v, v + h->vertexCount);
     mesh->indices.assign(i, i + h->indexCount);
     meshLibrary[guid] = mesh;
+    this->timeSinceAccessed[guid] = 0;
 
     mesh->GetVertexBuffer().Initialize(this->borrowedDevice, sizeof(Vertex), mesh->vertices.size(), mesh->vertices.data(), false);
     mesh->GetIndexBuffer().Initialize(this->borrowedDevice, mesh->indices.size(), mesh->indices.data());
     return mesh;
-
 }
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
@@ -99,15 +101,19 @@ MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 
 void ResourceManager::readAndLogAllPackages()
 {
-    for (auto& entry : std::filesystem::directory_iterator(PACKAGE_DIR))
+    for (auto &entry : std::filesystem::directory_iterator(PACKAGE_DIR))
     {
-        if (entry.path().extension() != ".zip") continue;
+        if (entry.path().extension() != ".zip")
+            continue;
         std::string packagePath = entry.path().string();
 
-        
         int err = 0;
-        zip_t* za = zip_open(packagePath.c_str(), ZIP_RDONLY, &err);
-        if (!za) { std::cerr << "Could not open " << packagePath << '\n'; continue; }
+        zip_t *za = zip_open(packagePath.c_str(), ZIP_RDONLY, &err);
+        if (!za)
+        {
+            std::cerr << "Could not open " << packagePath << '\n';
+            continue;
+        }
 
         zip_stat_t st;
         if (zip_stat(za, "header.json", 0, &st) != 0)
@@ -117,20 +123,25 @@ void ResourceManager::readAndLogAllPackages()
             continue;
         }
 
-        zip_file_t* zf = zip_fopen(za, "header.json", 0);
-        if (!zf) { std::cerr << "Could not open header in " << packagePath << '\n'; zip_close(za); continue; }
+        zip_file_t *zf = zip_fopen(za, "header.json", 0);
+        if (!zf)
+        {
+            std::cerr << "Could not open header in " << packagePath << '\n';
+            zip_close(za);
+            continue;
+        }
 
         std::string headerText(st.size, '\0');
         zip_int64_t bytesRead = zip_fread(zf, headerText.data(), st.size);
         zip_fclose(zf);
         zip_close(za);
-        
+
         try
         {
             json header = json::parse(headerText);
             std::cout << "Package " << packagePath << '\n';
 
-            for (auto& asset : header)
+            for (auto &asset : header)
             {
                 AssetLocation location;
                 location.guid = asset["guid"];
@@ -140,10 +151,17 @@ void ResourceManager::readAndLogAllPackages()
                 location.packagePath = packagePath;
 
                 std::string type = asset["type"];
-                if      (type == "Mesh")    location.assetType = MESH;
-                else if (type == "Texture") location.assetType = TEXTURE;
-                else if (type == "Audio")   location.assetType = AUDIO;
-                else { std::cerr << "  unknown type " << type << " for " << location.assetDisplayName << '\n'; continue; }
+                if (type == "Mesh")
+                    location.assetType = MESH;
+                else if (type == "Texture")
+                    location.assetType = TEXTURE;
+                else if (type == "Audio")
+                    location.assetType = AUDIO;
+                else
+                {
+                    std::cerr << "  unknown type " << type << " for " << location.assetDisplayName << '\n';
+                    continue;
+                }
 
                 // dup check
                 auto existing = assetInPackageLocations.find(location.guid);
@@ -158,12 +176,10 @@ void ResourceManager::readAndLogAllPackages()
                           << "  (" << location.size << " bytes, index " << location.indexInPackage << ")\n";
             }
         }
-        catch (json::exception& e)
+        catch (json::exception &e)
         {
             std::cerr << "Bad header in " << packagePath << ": " << e.what() << '\n';
         }
-    
-        
     }
 }
 
@@ -172,20 +188,25 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
     std::string path = std::string(PACKAGE_DIR) + folderName + "/";
     std::string zipPath = std::string(PACKAGE_DIR) + packageName + ".zip";
     int err = 0;
-    zip_t* za = zip_open(zipPath.c_str(), ZIP_CREATE | ZIP_TRUNCATE, &err);
-    if (!za) { std::cerr << "Could not create " << zipPath << '\n'; return; }
+    zip_t *za = zip_open(zipPath.c_str(), ZIP_CREATE | ZIP_TRUNCATE, &err);
+    if (!za)
+    {
+        std::cerr << "Could not create " << zipPath << '\n';
+        return;
+    }
 
     json header = json::array();
-    std::list<std::vector<char>> convertedAssets;   // list because for zip close everything really needs to stay in the same place
+    std::list<std::vector<char>> convertedAssets; // list because for zip close everything really needs to stay in the same place
 
-    for (auto& entry : fs::directory_iterator(path))
+    for (auto &entry : fs::directory_iterator(path))
     {
-        if (!entry.is_regular_file()) continue;
+        if (!entry.is_regular_file())
+            continue;
 
         std::string fileExtension = entry.path().extension().string();
         std::string name = entry.path().filename().string();
         std::string type;
-        zip_source_t* src = nullptr;
+        zip_source_t *src = nullptr;
         zip_uint64_t size = 0;
 
         if (fileExtension == ".glb")
@@ -194,19 +215,26 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
 
             Mesh mesh;
             name = entry.path().stem().string() + ".gemesh";
-            try { gltfLoader.LoadMesh(entry.path(), mesh); }
-            catch (std::exception& e) { std::cerr << "Can't convert in gltf loader" << name << ": " << e.what() << '\n'; continue; }
+            try
+            {
+                gltfLoader.LoadMesh(entry.path(), mesh);
+            }
+            catch (std::exception &e)
+            {
+                std::cerr << "Can't convert in gltf loader" << name << ": " << e.what() << '\n';
+                continue;
+            }
 
-            GEMeshHeader meshHeader{ (uint32_t)mesh.vertices.size(), (uint32_t)mesh.indices.size() };
+            GEMeshHeader meshHeader{(uint32_t)mesh.vertices.size(), (uint32_t)mesh.indices.size()};
             size_t vertexBytes = mesh.vertices.size() * sizeof(Vertex);
-            size_t indexBytes  = mesh.indices.size()  * sizeof(uint32_t);
+            size_t indexBytes = mesh.indices.size() * sizeof(uint32_t);
 
-            std::vector<char>& out = convertedAssets.emplace_back(sizeof(meshHeader) + vertexBytes + indexBytes);
-            memcpy(out.data(),                                    &meshHeader,          sizeof(meshHeader));
-            memcpy(out.data() + sizeof(meshHeader),               mesh.vertices.data(), vertexBytes);
-            memcpy(out.data() + sizeof(meshHeader) + vertexBytes, mesh.indices.data(),  indexBytes);
+            std::vector<char> &out = convertedAssets.emplace_back(sizeof(meshHeader) + vertexBytes + indexBytes);
+            memcpy(out.data(), &meshHeader, sizeof(meshHeader));
+            memcpy(out.data() + sizeof(meshHeader), mesh.vertices.data(), vertexBytes);
+            memcpy(out.data() + sizeof(meshHeader) + vertexBytes, mesh.indices.data(), indexBytes);
 
-            src  = zip_source_buffer(za, out.data(), out.size(), 0);
+            src = zip_source_buffer(za, out.data(), out.size(), 0);
             size = out.size();
         }
         else if (fileExtension == ".jpg" || fileExtension == ".png")
@@ -215,16 +243,23 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             name = entry.path().stem().string() + ".getex";
 
             Texture texture;
-            try { textureLoader.LoadTexture(entry.path(), texture); }
-            catch (std::exception& e) { std::cerr << "Can't convert " << name << ": " << e.what() << '\n'; continue; }
+            try
+            {
+                textureLoader.LoadTexture(entry.path(), texture);
+            }
+            catch (std::exception &e)
+            {
+                std::cerr << "Can't convert " << name << ": " << e.what() << '\n';
+                continue;
+            }
 
-            GETextureHeader textureHeader{ texture.width, texture.height };
+            GETextureHeader textureHeader{texture.width, texture.height};
 
-            std::vector<char>& out = convertedAssets.emplace_back(sizeof(textureHeader) + texture.textureData.size());
-            memcpy(out.data(),                         &textureHeader,               sizeof(textureHeader));
-            memcpy(out.data() + sizeof(textureHeader), texture.textureData.data(),   texture.textureData.size());
+            std::vector<char> &out = convertedAssets.emplace_back(sizeof(textureHeader) + texture.textureData.size());
+            memcpy(out.data(), &textureHeader, sizeof(textureHeader));
+            memcpy(out.data() + sizeof(textureHeader), texture.textureData.data(), texture.textureData.size());
 
-            src  = zip_source_buffer(za, out.data(), out.size(), 0);
+            src = zip_source_buffer(za, out.data(), out.size(), 0);
             size = out.size();
         }
         else if (fileExtension == ".wav")
@@ -252,23 +287,31 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             continue;
         }
 
-        if (!src) { std::cerr << "Can't read " << name << ": " << zip_strerror(za) << '\n'; continue; }
+        if (!src)
+        {
+            std::cerr << "Can't read " << name << ": " << zip_strerror(za) << '\n';
+            continue;
+        }
 
         zip_int64_t index = zip_file_add(za, name.c_str(), src, ZIP_FL_OVERWRITE);
-        if (index < 0) { zip_source_free(src); std::cerr << "Can't add " << name << '\n'; continue; }
-        
-        header.push_back({
-            {"guid",  GUIDGenerator::GetGUID(name)},
-            {"index", index},
-            {"name",  name},
-            {"size",  size},
-            {"type",  type}
-        });
+        if (index < 0)
+        {
+            zip_source_free(src);
+            std::cerr << "Can't add " << name << '\n';
+            continue;
+        }
+
+        header.push_back({{"guid", GUIDGenerator::GetGUID(name)},
+                          {"index", index},
+                          {"name", name},
+                          {"size", size},
+                          {"type", type}});
     }
 
     std::string headerText = header.dump(2);
-    zip_source_t* hsrc = zip_source_buffer(za, headerText.data(), headerText.size(), 0);
-    if (zip_file_add(za, "header.json", hsrc, ZIP_FL_OVERWRITE) < 0) zip_source_free(hsrc);
+    zip_source_t *hsrc = zip_source_buffer(za, headerText.data(), headerText.size(), 0);
+    if (zip_file_add(za, "header.json", hsrc, ZIP_FL_OVERWRITE) < 0)
+        zip_source_free(hsrc);
 
     if (zip_close(za) != 0)
     {
@@ -293,7 +336,8 @@ void ResourceManager::runPackager()
 
             std::cout << "Folder to pack (or 'done'): ";
             std::getline(std::cin, folderName);
-            if (folderName == "done") break;
+            if (folderName == "done")
+                break;
 
             std::cout << "Package name: ";
             std::getline(std::cin, packageName);
@@ -305,19 +349,56 @@ void ResourceManager::runPackager()
 
 void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType)
 {
-    //this func does not check asset type expected vs incomong at the moment
-    void* buffer = assetPool.Allocate((unsigned int)assetLocation.size);
+    // this func does not check asset type expected vs incomong at the moment
+    void *buffer = assetPool.Allocate((unsigned int)assetLocation.size);
     if (!buffer)
     {
         std::cerr << "No room in pool for " << assetLocation.assetDisplayName << '\n';
-        return nullptr;   //this needs to be swapt for actuall dumping of old assets 
+
+        // create a new vector with the loaded resources
+        // there could potentially be away to do this faster using ranges in c++23 if we switch to that
+        std::vector<GEGUID> allocatedAssets;
+        allocatedAssets.reserve(this->timeSinceAccessed.size());
+
+        for (auto keyvalue : this->timeSinceAccessed)
+        {
+            allocatedAssets.push_back(keyvalue.first);
+        }
+
+        // sort the vector based on timesineaccessed
+        std::sort(allocatedAssets.begin(), allocatedAssets.end(), [&](GEGUID a, GEGUID b)
+                  { return this->timeSinceAccessed[a] < this->timeSinceAccessed[b]; });
+
+        // if the last one is not time 0, then kick it out, and then allocate :D
+        if (this->timeSinceAccessed.at(allocatedAssets.back()) > 0)
+        {
+            std::cout << "Evicting unused memory: " << this->assetInPackageLocations[allocatedAssets.back()].assetDisplayName << std::endl;
+            RemoveAssetFromMemory(allocatedAssets.back());
+            buffer = assetPool.Allocate((unsigned int)assetLocation.size);
+        }
+        else // if it is 0, then it's needed, so it's all over
+        {
+            std::cerr << "Memory limit has been reached and there's nothing to evict! Printing list of loaded resources:" << std::endl;
+            this->DumpResources();
+
+            throw std::runtime_error("The allocator is full and there's nothing to evict!");
+        }
     }
     int err = 0;
-    zip_t* za = zip_open(assetLocation.packagePath.c_str(), ZIP_RDONLY, &err);
-    if (!za) { assetPool.Free(buffer); return nullptr; }
+    zip_t *za = zip_open(assetLocation.packagePath.c_str(), ZIP_RDONLY, &err);
+    if (!za)
+    {
+        assetPool.Free(buffer);
+        return nullptr;
+    }
 
-    zip_file_t* zf = zip_fopen_index(za, assetLocation.indexInPackage, 0);
-    if (!zf) { zip_close(za); assetPool.Free(buffer); return nullptr; }
+    zip_file_t *zf = zip_fopen_index(za, assetLocation.indexInPackage, 0);
+    if (!zf)
+    {
+        zip_close(za);
+        assetPool.Free(buffer);
+        return nullptr;
+    }
 
     zip_int64_t bytesRead = zip_fread(zf, buffer, assetLocation.size);
     zip_fclose(zf);
@@ -332,3 +413,65 @@ void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType 
     return buffer;
 }
 
+void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
+{
+    AssetType type = this->assetInPackageLocations.at(guid).assetType;
+
+    switch (type)
+    {
+    case AssetType::MESH:
+        this->assetPool.Free(this->meshLibrary.at(guid));
+        this->meshLibrary.erase(this->meshLibrary.find(guid));
+        break;
+    case AssetType::TEXTURE:
+        this->assetPool.Free(this->textureLibrary.at(guid));
+        this->textureLibrary.erase(this->textureLibrary.find(guid));
+        break;
+    case AssetType::AUDIO:
+    default:
+        throw std::runtime_error("Don't know how to remove this type");
+    }
+
+    this->assetInPackageLocations.erase(this->assetInPackageLocations.find(guid));
+    this->timeSinceAccessed.erase(this->timeSinceAccessed.find(guid));
+}
+
+void ResourceManager::DumpResources()
+{
+    for (auto keyvalue : this->assetInPackageLocations)
+    {
+        std::string type = "Unknown";
+        if (keyvalue.second.assetType == AssetType::TEXTURE)
+            type = "Texture";
+        else if (keyvalue.second.assetType == AssetType::MESH)
+            type = "Mesh";
+        else if (keyvalue.second.assetType == AssetType::AUDIO)
+            type = "Audio";
+
+        std::cout << "  " << keyvalue.second.guid << "  " << type << "  " << keyvalue.second.assetDisplayName
+                  << "  (" << keyvalue.second.size << " bytes, index " << keyvalue.second.indexInPackage << ")\n";
+    }
+
+    std::cout << std::endl;
+}
+
+void ResourceManager::AgeResources()
+{
+    for (auto keyvalue : this->timeSinceAccessed)
+    {
+        keyvalue.second++;
+    }
+}
+
+std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
+{
+    auto assetIterator = this->assetInPackageLocations.find(guid);
+    if (assetIterator != this->assetInPackageLocations.end())
+    {
+        return this->assetInPackageLocations.at(guid).assetDisplayName;
+    }
+    else
+    {
+        throw std::runtime_error("Invalid GUID");
+    }
+}

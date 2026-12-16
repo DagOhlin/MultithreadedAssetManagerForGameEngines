@@ -19,7 +19,7 @@ void Game::Run()
 
     Renderer renderer;
     renderer.Initialize(window);
-    
+
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
     resourceManager.Initialize(renderer.getDevice());
 
@@ -44,6 +44,8 @@ void Game::Run()
         renderer.Render();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
+
+        resourceManager.AgeResources();
     }
 
     // cleanup

@@ -47,14 +47,19 @@ public:
     Texture *LoadTexture(GEGUID guid);
     Mesh *LoadMesh(GEGUID guid);
 
+    void AgeResources();
+    std::string GetAssetDisplayName(GEGUID guid);
+
     //no, this doesn't load the music file, only a "manager" for streaming from that specific file
     MusicTrack* LoadMusicTrack(GEGUID guid);
 
 private:
-    std::unordered_map<GEGUID, Mesh *> meshLibrary;
+    std::unordered_map<GEGUID, Mesh *>
+        meshLibrary;
     std::unordered_map<GEGUID, Texture *> textureLibrary;
     std::unordered_map<GEGUID, MusicTrack *> musicTrackLibrary;
     std::unordered_map<GEGUID, AssetLocation> assetInPackageLocations;
+    std::unordered_map<GEGUID, int> timeSinceAccessed;
 
     PoolAllocator assetPool;
     GLTFLoader gltfLoader;
@@ -66,6 +71,9 @@ private:
     void packPackage(std::string folderName, std::string packageName);
     void runPackager();
     void *LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
+    void RemoveAssetFromMemory(GEGUID guid);
+
+    void DumpResources();
 };
 
 inline ResourceManager resourceManager;
