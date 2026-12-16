@@ -110,6 +110,10 @@ void *PoolAllocator::Allocate()
     this->poolAllocatorLock.unlock();
 #endif
 
+    // std::cout << "Chunk count: " << std::to_string(this->chunkCount) << std::endl;
+    // std::cout << "Chunk address: " << std::to_string((size_t)temp) << std::endl;
+    // std::cout << "Next chunk address: " << std::to_string((size_t)nextFreeChunk) << std::endl;
+
     return temp;
 }
 
