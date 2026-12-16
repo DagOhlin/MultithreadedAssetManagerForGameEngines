@@ -30,10 +30,13 @@ std::atomic<uint64_t> g_counter{0};
 GEGUID GUIDGenerator::GetGUID(const std::filesystem::path& fileName)
 {
     const uint64_t pathHash = HashString(fileName.lexically_normal().generic_string());
-    const uint64_t now = static_cast<uint64_t>( std::chrono::system_clock::now().time_since_epoch().count());
-    const uint64_t count = g_counter.fetch_add(1, std::memory_order_relaxed);
 
-    GEGUID guid = Mix(pathHash ^ Mix(now) ^ Mix(count));
-    if (guid == 0) {return 1;} // INVALID_GUID is 0
-    else{return guid;}
+    std::error_code ec;
+    const auto ftime = std::filesystem::last_write_time(fileName, ec);
+    if (ec)
+        return INVALID_GUID; // if file is missing/unreadable, not my problem
+
+    const uint64_t stamp = static_cast<uint64_t>(ftime.time_since_epoch().count());
+    const AssetGuid guid = Mix(pathHash ^ Mix(stamp));
+    return guid == INVALID_GUID ? 1 : guid;
 }
