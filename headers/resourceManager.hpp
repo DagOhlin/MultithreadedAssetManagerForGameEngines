@@ -47,9 +47,11 @@ public:
     Mesh *LoadMesh(GEGUID guid);
 
     void AgeResources();
+    std::string GetAssetDisplayName(GEGUID guid);
 
 private:
-    std::unordered_map<GEGUID, Mesh *> meshLibrary;
+    std::unordered_map<GEGUID, Mesh *>
+        meshLibrary;
     std::unordered_map<GEGUID, Texture *> textureLibrary;
     std::unordered_map<GEGUID, AssetLocation> assetInPackageLocations;
     std::unordered_map<GEGUID, int> timeSinceAccessed;
