@@ -10,5 +10,5 @@ public:
     MeshLoader() = default;
     ~MeshLoader() = default;
 
-    virtual void LoadMesh(std::filesystem::path path, Mesh &returnMesh) = 0;
+    virtual void LoadMesh(std::filesystem::path path, MeshData &returnMesh) = 0;
 };

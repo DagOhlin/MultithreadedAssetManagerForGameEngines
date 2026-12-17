@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
+void ObjLoader::LoadMesh(std::filesystem::path path, MeshData &returnMesh)
 {
     std::ifstream file(path);
     if (!file.is_open())
@@ -42,7 +42,7 @@ void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
 
             while (iss >> token)
             {
-                //only pos index: "12", "12//7" & "12/5/7" == "12"
+                // only pos index: "12", "12//7" & "12/5/7" == "12"
                 const size_t slash = token.find('/');
                 const std::string posPart = (slash == std::string::npos) ? token : token.substr(0, slash);
 
@@ -51,7 +51,7 @@ void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
                 {
                     raw = std::stoi(posPart);
                 }
-                catch (const std::exception&)
+                catch (const std::exception &)
                 {
                     throw std::runtime_error("Bad face index at line " + std::to_string(lineNumber));
                 }

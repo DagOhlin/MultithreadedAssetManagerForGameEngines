@@ -9,5 +9,5 @@ public:
     TextureLoader() = default;
     ~TextureLoader() = default;
 
-    virtual void LoadTexture(std::filesystem::path path, Texture &returnTexture);
+    virtual void LoadTexture(std::filesystem::path path, TextureData &returnTexture);
 };
