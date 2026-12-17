@@ -7,5 +7,5 @@ public:
     GLTFLoader() = default;
     ~GLTFLoader() = default;
 
-    virtual void LoadMesh(std::filesystem::path path, Mesh &returnMesh) override;
+    virtual void LoadMesh(std::filesystem::path path, MeshData &returnMesh) override;
 };
