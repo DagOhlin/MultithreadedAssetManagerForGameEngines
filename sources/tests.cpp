@@ -3,20 +3,20 @@
 
 void Tests::Initialize()
 {
-    EvictionTest evictionTest;
-    allTests.push_back(evictionTest);
+    allTests.push_back(std::make_unique<EvictionTest>());
 }
 
 void Tests::UpdateTests()
 {
     if (this->currentTest < this->allTests.size())
     {
-        if (this->allTests.at(this->currentTest).UpdateTest(this->frame))
+        if (this->allTests.at(this->currentTest)->UpdateTest(this->frame))
         {
             this->currentTest++;
             this->frame = 0;
         }
     }
+    std::cout << this->currentTest << std::endl;
 
     this->frame++;
 }

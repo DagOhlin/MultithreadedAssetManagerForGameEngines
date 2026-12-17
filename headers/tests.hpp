@@ -19,5 +19,5 @@ private:
     int frame = 0;
     int currentTest = 0;
 
-    std::vector<Test> allTests;
+    std::vector<std::unique_ptr<Test>> allTests;
 };
