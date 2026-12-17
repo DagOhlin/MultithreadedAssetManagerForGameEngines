@@ -14,7 +14,7 @@ namespace {
 
     struct CornerKey
     {
-        int64_t p, t, n; // -1 = not present
+        int64_t p, t, n; // -1 = nothin here
         bool operator==(const CornerKey& o) const { return p == o.p && t == o.t && n == o.n; }
     };
 
@@ -48,7 +48,7 @@ namespace {
 void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
 {
     std::ifstream file(path);
-    if (!file.is_open()) { throw std::runtime_error("Could not open OBJ file: " + path.string()); }
+    if (!file.is_open()) { throw std::runtime_error("Could not open obj file: " + path.string()); }
 
     returnMesh.vertices.clear();
     returnMesh.indices.clear();
@@ -104,7 +104,7 @@ void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
                 }
 
                 CornerKey key{ Resolve(part[0], positions.size(), lineNumber), Resolve(part[1], uvs.size(), lineNumber), Resolve(part[2], normals.size(), lineNumber) };
-                if (key.p < 0){ throw std::runtime_error("Face without position at line " + std::to_string(lineNumber));}
+                if (key.p < 0){ throw std::runtime_error("Face without position, line " + std::to_string(lineNumber));}
 
                 auto it = unique.find(key);
                 if (it == unique.end())
@@ -121,7 +121,7 @@ void ObjLoader::LoadMesh(std::filesystem::path path, Mesh& returnMesh)
                 face.push_back(it->second);
             }
 
-            if (face.size() < 3) {throw std::runtime_error("Face with fewer than 3 vertices at line " + std::to_string(lineNumber)); }
+            if (face.size() < 3) {throw std::runtime_error("Face with fewer than 3 vertices, line " + std::to_string(lineNumber)); }
 
             for (size_t i = 1; i + 1 < face.size(); ++i)
             {
