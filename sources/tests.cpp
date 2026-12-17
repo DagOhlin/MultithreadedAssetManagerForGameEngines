@@ -1,9 +1,11 @@
 #include "tests.hpp"
 #include "resourceManager.hpp"
 
-void Tests::Initialize()
+void Tests::Initialize(ID3D11Device *borrowedDevice)
 {
     allTests.push_back(std::make_unique<EvictionTest>());
+
+    this->borrowedDevice = borrowedDevice;
 }
 
 void Tests::UpdateTests()
@@ -16,7 +18,6 @@ void Tests::UpdateTests()
             this->frame = 0;
         }
     }
-    std::cout << this->currentTest << std::endl;
 
     this->frame++;
 }

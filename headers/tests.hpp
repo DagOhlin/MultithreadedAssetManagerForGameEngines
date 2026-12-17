@@ -12,7 +12,7 @@ public:
     Tests() = default;
     ~Tests() = default;
 
-    void Initialize();
+    void Initialize(ID3D11Device *borrowedDevice);
     void UpdateTests();
 
 private:
@@ -20,4 +20,6 @@ private:
     int currentTest = 0;
 
     std::vector<std::unique_ptr<Test>> allTests;
+
+    ID3D11Device *borrowedDevice;
 };
