@@ -35,7 +35,7 @@ void Renderer::Render()
 
     // Temp bind texture
     Texture *texture;
-    texture = resourceManager.LoadTexture(11215322672202796301);
+    texture = resourceManager.LoadTexture(3102071697734736315);
     ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
     this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
