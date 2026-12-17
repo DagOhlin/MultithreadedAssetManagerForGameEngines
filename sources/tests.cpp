@@ -15,8 +15,9 @@ void Tests::UpdateTests()
     {
         if (this->allTests.at(this->currentTest)->UpdateTest(this->frame))
         {
+            this->allTests.at(this->currentTest)->Shutdown();
             this->currentTest++;
-            this->frame = 0;
+            this->frame = -1;
         }
     }
 
