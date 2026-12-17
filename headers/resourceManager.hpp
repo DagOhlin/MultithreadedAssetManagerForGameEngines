@@ -44,7 +44,7 @@ public:
     ResourceManager();
     ~ResourceManager();
 
-    void Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks);
+    void Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks, unsigned int assetCount = 20);
     void ShutDown();
 
     Texture *LoadTexture(GEGUID guid);

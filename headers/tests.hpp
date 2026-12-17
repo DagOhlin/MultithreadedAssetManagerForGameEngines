@@ -1,18 +1,10 @@
 #pragma once
 
-#include "allocator.hpp"
 #include "common.hpp"
-#include <random>
-#include <algorithm>
-#include <cstdint>
-
-enum class AllocatorType
-{
-    Default,
-    Stack,
-    Pool,
-    Buddy
-};
+#include <string>
+#include "resourceManager.hpp"
+#include "test.hpp"
+#include "evictionTest.hpp"
 
 class Tests
 {
@@ -20,34 +12,12 @@ public:
     Tests() = default;
     ~Tests() = default;
 
-    
+    void Initialize();
+    void UpdateTests();
 
 private:
+    int frame = 0;
+    int currentTest = 0;
 
-    void FrameAllocatorTestlevel1(Allocator& allocator, AllocatorType allocatorType,
-                              int numberOfAllocations, unsigned int allocationSize);
-    void PoolAllocatorTestlevel1(Allocator& allocator, AllocatorType allocatorType,
-                             int numberOfAllocations, unsigned int allocationSize);
-
-    void FrameAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void PoolAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void BuddyAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void ThreadAllocatorTest(Allocator& allocator, AllocatorType allocatorType);
-
-
+    std::vector<Test> allTests;
 };
-
-inline const char* AllocatorName(AllocatorType type)
-{
-    switch (type)
-    {
-    case AllocatorType::Default: return "Default";
-    case AllocatorType::Stack:   return "Stack";
-    case AllocatorType::Pool:    return "Pool";
-    case AllocatorType::Buddy:   return "Buddy";
-    }
-    return "Unknown";
-}
