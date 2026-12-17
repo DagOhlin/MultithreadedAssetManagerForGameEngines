@@ -35,6 +35,7 @@ struct AssetLocation
     std::string packagePath;
     zip_uint64_t indexInPackage;
     zip_uint64_t size;
+    std::string filePath;   // only used music
 };
 
 class ResourceManager

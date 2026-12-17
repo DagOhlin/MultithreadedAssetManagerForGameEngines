@@ -26,11 +26,11 @@ void Game::Run()
     AudioManager audioManager;
     audioManager.Initialize();
     
-    // MusicTrack* music1 = resourceManager.LoadMusicTrack(musicPath1);
+    MusicTrack* music1 = resourceManager.LoadMusicTrack(12711895794211034651);
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
     // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
 
-    // music1->Play();
+    music1->Play();
     // music2->Play();
     // music3->Play();
 
@@ -40,7 +40,7 @@ void Game::Run()
     {
         this->imguiManager.imguiAtFrameStart();
         running = window.HandleEvents();
-
+        music1->UpdateBufferStream();
         renderer.Render();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();

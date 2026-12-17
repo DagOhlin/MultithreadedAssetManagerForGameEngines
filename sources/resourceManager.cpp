@@ -89,14 +89,21 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 {
-    auto musicTrackLibIterator = musicTrackLibrary.find(guid);
-    if (musicTrackLibIterator != musicTrackLibrary.end())
-    {
-        return musicTrackLibIterator->second;
-    }
+   auto trackIterator = musicTrackLibrary.find(guid);
+    if (trackIterator != musicTrackLibrary.end())
+        return trackIterator->second;
 
-    std::cerr << "Could not find music track with guid: " << guid << '\n';
-    return nullptr;
+    auto locationIterator = assetInPackageLocations.find(guid);
+    if (locationIterator == assetInPackageLocations.end())
+        throw std::runtime_error("asset not found in packages");
+    if (locationIterator->second.assetType != AUDIO)
+        throw std::runtime_error("GUID is not audio");
+
+    MusicTrack *track = new MusicTrack();
+    track->LoadFile(std::string(PACKAGE_DIR) + locationIterator->second.filePath);
+
+    musicTrackLibrary[guid] = track;
+    return track;
 }
 
 void ResourceManager::readAndLogAllPackages()
@@ -149,6 +156,8 @@ void ResourceManager::readAndLogAllPackages()
                 location.indexInPackage = asset["index"];
                 location.size = asset["size"];
                 location.packagePath = packagePath;
+                if (asset.contains("file"))
+                    location.filePath = asset["file"];
 
                 std::string type = asset["type"];
                 if (type == "Mesh")
@@ -269,24 +278,14 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         }
         else if (fileExtension == ".wav")
         {
-            MusicTrack *track = new MusicTrack();
-            name = entry.path().string() + ".wav";
-
-            try
-            {
-                track->LoadFile(name);
-            }
-            catch (std::exception &e)
-            {
-                delete track;
-                std::cerr << "Can't load music track: " << name << ": " << e.what() << '\n';
-                continue;
-            }
-
-            GEGUID guid = GUIDGenerator::GetGUID(name, size);
-            this->musicTrackLibrary[guid] = track;
-
-            std::cout << "MusicTrack guid: " << guid << std::endl;
+            zip_uint64_t fileSize = fs::file_size(entry.path());
+            header.push_back({{"guid",  GUIDGenerator::GetGUID(name, fileSize)},
+                            {"index", 0},
+                            {"name",  name},
+                            {"size",  fileSize},
+                            {"type",  "Audio"},
+                            {"file",  folderName + "/" + name}});
+            continue;
         }
         else
         {
