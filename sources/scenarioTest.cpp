@@ -1,7 +1,7 @@
 #include "scenarioTest.hpp"
 #include <random>
 
-CullingTest::CullingTest()
+ScenarioTest::ScenarioTest()
 {
     std::mt19937 rng(1234);
     std::uniform_int_distribution<size_t> pick(0, meshes.size() + textures.size() - 1);
@@ -16,11 +16,16 @@ CullingTest::CullingTest()
     }
 }
 
-bool CullingTest::UpdateTest(unsigned int frame)
+void ScenarioTest::Initialize(ID3D11Device *borrowedDevice)
+{
+    this->testResourceManager.Initialize(borrowedDevice, false, 20);
+}
+
+bool ScenarioTest::UpdateTest(unsigned int frame)
 {
     if (frame == 0)
     {
-        std::cout << "================ Resource eviction test begin ================" << std::endl;
+        std::cout << "================ scenario test begin ================" << std::endl;
     }
 
     unsigned int windowSize = mapSize * windowPercent / 100;
@@ -34,15 +39,20 @@ bool CullingTest::UpdateTest(unsigned int frame)
         const MapSlot &slot = map[(start + i) % mapSize];
 
         if (slot.isMesh)
-            resourceManager.LoadMesh(slot.guid);
+            this->testResourceManager.LoadMesh(slot.guid);
         else
-            resourceManager.LoadTexture(slot.guid);
+            this->testResourceManager.LoadTexture(slot.guid);
     }
 
     if (frame >= mapSize * framesPerStep * laps)
     {
-        std::cout << "================ Resource eviction test compleated ================" << std::endl;
+        std::cout << "================ scenario test compleated ================" << std::endl;
     }
-
+    this->testResourceManager.AgeResources();
     return frame >= mapSize * framesPerStep * laps;
+}
+
+void ScenarioTest::Shutdown()
+{
+    this->testResourceManager.ShutDown();
 }

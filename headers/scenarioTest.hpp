@@ -3,13 +3,16 @@
 #include <vector>
 #include "test.hpp"
 
-class CullingTest : public Test
+class ScenarioTest : public Test
 {
 public:
-    CullingTest();
-    ~CullingTest() = default;
+    ScenarioTest();
+    ~ScenarioTest() = default;
 
+
+    virtual void Initialize(ID3D11Device *borrowedDevice) override;
     virtual bool UpdateTest(unsigned int frame) override;
+    virtual void Shutdown() override;
 
 private:
     struct MapSlot
