@@ -538,11 +538,26 @@ void ResourceManager::DumpResourcesToConsole()
     {
         std::string type = "Unknown";
         if (keyvalue.second.assetType == AssetType::TEXTURE)
+        {
+            if (this->textureLibrary.find(keyvalue.second.guid) == this->textureLibrary.end())
+                continue;
+
             type = "Texture";
+        }
         else if (keyvalue.second.assetType == AssetType::MESH)
+        {
+            if (this->meshLibrary.find(keyvalue.second.guid) == this->meshLibrary.end())
+                continue;
+
             type = "Mesh";
+        }
         else if (keyvalue.second.assetType == AssetType::AUDIO)
+        {
+            if (this->musicTrackLibrary.find(keyvalue.second.guid) == this->musicTrackLibrary.end())
+                continue;
+
             type = "Audio";
+        }
 
         std::cout << "  " << keyvalue.second.guid << "  " << type << "  " << keyvalue.second.assetDisplayName
                   << "  (" << keyvalue.second.size << " bytes, index " << keyvalue.second.indexInPackage << ")\n";
