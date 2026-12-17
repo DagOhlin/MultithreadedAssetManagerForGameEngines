@@ -1,13 +1,22 @@
 #include "tests.hpp"
 #include "resourceManager.hpp"
 
-void Tests::UpdateTests()
+void Tests::Initialize()
 {
-    this->TestResourceEviction();
-    this->frame++;
+    EvictionTest evictionTest;
+    allTests.push_back(evictionTest);
 }
 
-void Tests::TestResourceEviction()
+void Tests::UpdateTests()
 {
-    resourceManager.LoadMesh();
+    if (this->currentTest < this->allTests.size())
+    {
+        if (this->allTests.at(this->currentTest).UpdateTest(this->frame))
+        {
+            this->currentTest++;
+            this->frame = 0;
+        }
+    }
+
+    this->frame++;
 }

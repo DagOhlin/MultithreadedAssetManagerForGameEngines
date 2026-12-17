@@ -10,11 +10,11 @@ ResourceManager::~ResourceManager()
 {
 }
 
-void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks)
+void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks, unsigned int assetCount)
 {
     this->borrowedDevice = borrowedDevice;
-    this->assetPool.Initialize(128, 20);
-    this->dataPool.Initialize((1 << 20) * 4, 100);
+    this->assetPool.Initialize(128, assetCount);
+    this->dataPool.Initialize((1 << 20) * 4, assetCount * 5);
     this->runPackager();
     this->readAndLogAllPackages();
     this->useMutexLocks = enableMutexLocks;
@@ -46,7 +46,8 @@ void ResourceManager::ShutDown()
 
 Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
-    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+    if (this->useMutexLocks)
+        std::lock_guard<std::mutex> lock(this->managerMutex);
 
     this->timeSinceAccessed[guid] = 0;
 
@@ -89,7 +90,8 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
-    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+    if (this->useMutexLocks)
+        std::lock_guard<std::mutex> lock(this->managerMutex);
 
     this->timeSinceAccessed[guid] = 0;
 
@@ -144,7 +146,8 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 {
-    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+    if (this->useMutexLocks)
+        std::lock_guard<std::mutex> lock(this->managerMutex);
 
     auto trackIterator = musicTrackLibrary.find(guid);
     if (trackIterator != musicTrackLibrary.end())
@@ -555,7 +558,8 @@ void ResourceManager::AgeResources()
 
 std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
 {
-    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+    if (this->useMutexLocks)
+        std::lock_guard<std::mutex> lock(this->managerMutex);
 
     auto assetIterator = this->assetInPackageLocations.find(guid);
     if (assetIterator != this->assetInPackageLocations.end())

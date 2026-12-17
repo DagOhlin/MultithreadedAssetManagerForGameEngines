@@ -9,6 +9,7 @@
 #include "renderer.hpp"
 #include "resourceManager.hpp"
 #include "audioManager.hpp"
+#include "tests.hpp"
 
 void Game::Run()
 {
@@ -26,6 +27,9 @@ void Game::Run()
     AudioManager audioManager;
     audioManager.Initialize();
 
+    Tests tests;
+    tests.Initialize();
+
     MusicTrack *music1 = resourceManager.LoadMusicTrack(12711895794211034651);
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
     // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
@@ -40,6 +44,9 @@ void Game::Run()
     {
         this->imguiManager.imguiAtFrameStart();
         running = window.HandleEvents();
+
+        tests.UpdateTests();
+
         music1->UpdateBufferStream();
         renderer.Render();
         this->imguiManager.imguiAtFrameEnd();
