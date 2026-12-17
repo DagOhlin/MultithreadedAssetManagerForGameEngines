@@ -15,7 +15,7 @@ void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexL
     this->borrowedDevice = borrowedDevice;
     this->assetPool.Initialize(128, assetCount);
     this->dataPool.Initialize((1 << 20) * 4, assetCount * 5);
-    this->runPackager();
+    
     this->readAndLogAllPackages();
     this->useMutexLocks = enableMutexLocks;
 }

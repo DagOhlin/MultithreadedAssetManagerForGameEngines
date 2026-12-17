@@ -23,7 +23,7 @@ void Game::Run()
 
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
     resourceManager.Initialize(renderer.getDevice(), false);
-
+    resourceManager.runPackager();
     AudioManager audioManager;
     audioManager.Initialize();
 

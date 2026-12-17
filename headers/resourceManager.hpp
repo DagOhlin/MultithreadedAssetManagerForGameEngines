@@ -55,7 +55,8 @@ public:
 
     // no, this doesn't load the music file, only a "manager" for streaming from that specific file
     MusicTrack *LoadMusicTrack(GEGUID guid);
-
+    
+    void runPackager();
 private:
     std::unordered_map<GEGUID, Mesh *>
         meshLibrary;
@@ -77,7 +78,7 @@ private:
 
     void readAndLogAllPackages();
     void packPackage(std::string folderName, std::string packageName);
-    void runPackager();
+    
     void *LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType);
     bool MakeSpaceForAssets();
     void RemoveAssetFromMemory(GEGUID guid);
