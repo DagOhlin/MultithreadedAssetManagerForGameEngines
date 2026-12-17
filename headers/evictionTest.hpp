@@ -10,6 +10,7 @@ public:
 
     virtual void Initialize(ID3D11Device *borrowedDevice) override;
     virtual bool UpdateTest(unsigned int frame) override;
+    virtual void Shutdown() override;
 
     bool Test1(unsigned int frame);
     bool Test2(unsigned int frame);
@@ -18,8 +19,6 @@ public:
     int texIterator = 0;
 
     int testIterator = 0;
-
-    ResourceManager myResources;
 
     std::vector<GEGUID> loadedMeshes;
     std::vector<GEGUID> loadedTextures;
