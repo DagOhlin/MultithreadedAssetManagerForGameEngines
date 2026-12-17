@@ -21,7 +21,7 @@ void Game::Run()
     renderer.Initialize(window);
 
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
-    resourceManager.Initialize(renderer.getDevice());
+    resourceManager.Initialize(renderer.getDevice(), false);
 
     AudioManager audioManager;
     audioManager.Initialize();

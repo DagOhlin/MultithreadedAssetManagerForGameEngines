@@ -10,13 +10,14 @@ ResourceManager::~ResourceManager()
 {
 }
 
-void ResourceManager::Initialize(ID3D11Device *borrowedDevice)
+void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks)
 {
     this->borrowedDevice = borrowedDevice;
     this->assetPool.Initialize(128, 20);
     this->dataPool.Initialize((1 << 20) * 4, 100);
     this->runPackager();
     this->readAndLogAllPackages();
+    this->useMutexLocks = enableMutexLocks;
 }
 
 void ResourceManager::ShutDown()
@@ -45,6 +46,8 @@ void ResourceManager::ShutDown()
 
 Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
+    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+
     this->timeSinceAccessed[guid] = 0;
 
     auto textureLibIterator = textureLibrary.find(guid);
@@ -86,6 +89,8 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
+    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+
     this->timeSinceAccessed[guid] = 0;
 
     auto meshLibIterator = meshLibrary.find(guid);
@@ -139,6 +144,8 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 {
+    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+
     auto trackIterator = musicTrackLibrary.find(guid);
     if (trackIterator != musicTrackLibrary.end())
         return trackIterator->second;
@@ -547,6 +554,8 @@ void ResourceManager::AgeResources()
 
 std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
 {
+    if(this->useMutexLocks) std::lock_guard<std::mutex> lock(this->managerMutex);
+
     auto assetIterator = this->assetInPackageLocations.find(guid);
     if (assetIterator != this->assetInPackageLocations.end())
     {

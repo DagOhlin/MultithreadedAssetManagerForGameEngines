@@ -44,7 +44,7 @@ public:
     ResourceManager();
     ~ResourceManager();
 
-    void Initialize(ID3D11Device *borrowedDevice);
+    void Initialize(ID3D11Device *borrowedDevice, bool enableMutexLocks);
     void ShutDown();
 
     Texture *LoadTexture(GEGUID guid);
@@ -69,6 +69,9 @@ private:
     GLTFLoader gltfLoader;
     ObjLoader objLoader;
     TextureLoader textureLoader;
+
+    bool useMutexLocks;
+    std::mutex managerMutex;
 
     ID3D11Device *borrowedDevice;
 
