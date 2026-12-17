@@ -21,5 +21,6 @@ public:
 
     ResourceManager myResources;
 
-    std::vector<GEGUID> loadedResources;
+    std::vector<GEGUID> loadedMeshes;
+    std::vector<GEGUID> loadedTextures;
 };

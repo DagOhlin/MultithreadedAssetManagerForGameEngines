@@ -4,6 +4,7 @@
 void Tests::Initialize(ID3D11Device *borrowedDevice)
 {
     allTests.push_back(std::make_unique<EvictionTest>());
+    allTests.back()->Initialize(borrowedDevice);
 
     this->borrowedDevice = borrowedDevice;
 }
