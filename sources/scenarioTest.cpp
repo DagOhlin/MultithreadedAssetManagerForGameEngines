@@ -18,6 +18,11 @@ CullingTest::CullingTest()
 
 bool CullingTest::UpdateTest(unsigned int frame)
 {
+    if (frame == 0)
+    {
+        std::cout << "================ Resource eviction test begin ================" << std::endl;
+    }
+
     unsigned int windowSize = mapSize * windowPercent / 100;
     unsigned int start = (frame / framesPerStep) % mapSize;
 
@@ -32,6 +37,11 @@ bool CullingTest::UpdateTest(unsigned int frame)
             resourceManager.LoadMesh(slot.guid);
         else
             resourceManager.LoadTexture(slot.guid);
+    }
+
+    if (frame >= mapSize * framesPerStep * laps)
+    {
+        std::cout << "================ Resource eviction test compleated ================" << std::endl;
     }
 
     return frame >= mapSize * framesPerStep * laps;

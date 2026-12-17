@@ -5,6 +5,7 @@
 #include "resourceManager.hpp"
 #include "test.hpp"
 #include "evictionTest.hpp"
+#include "scenarioTest.hpp"
 
 class Tests
 {
