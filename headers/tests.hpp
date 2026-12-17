@@ -1,18 +1,8 @@
 #pragma once
 
-#include "allocator.hpp"
 #include "common.hpp"
-#include <random>
-#include <algorithm>
-#include <cstdint>
-
-enum class AllocatorType
-{
-    Default,
-    Stack,
-    Pool,
-    Buddy
-};
+#include <string>
+#include "resourceManager.hpp"
 
 class Tests
 {
@@ -20,34 +10,11 @@ public:
     Tests() = default;
     ~Tests() = default;
 
-    
+    void UpdateTests();
+    void TestResourceEviction();
 
 private:
+    int frame = 0;
 
-    void FrameAllocatorTestlevel1(Allocator& allocator, AllocatorType allocatorType,
-                              int numberOfAllocations, unsigned int allocationSize);
-    void PoolAllocatorTestlevel1(Allocator& allocator, AllocatorType allocatorType,
-                             int numberOfAllocations, unsigned int allocationSize);
-
-    void FrameAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void PoolAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void BuddyAllocatorTestlevel2(Allocator& allocator, AllocatorType allocatorType);
-
-    void ThreadAllocatorTest(Allocator& allocator, AllocatorType allocatorType);
-
-
+    std::vector<GEGUID> meshes = {1508608331571731836, 13818003764664554658, 4706993707345041345, 6333907837073342634};
 };
-
-inline const char* AllocatorName(AllocatorType type)
-{
-    switch (type)
-    {
-    case AllocatorType::Default: return "Default";
-    case AllocatorType::Stack:   return "Stack";
-    case AllocatorType::Pool:    return "Pool";
-    case AllocatorType::Buddy:   return "Buddy";
-    }
-    return "Unknown";
-}

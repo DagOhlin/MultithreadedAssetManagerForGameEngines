@@ -358,7 +358,8 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             continue;
         }
 
-        header.push_back({{"guid", GUIDGenerator::GetGUID(name, size)},
+        zip_uint64_t fileSize = fs::file_size(entry.path());
+        header.push_back({{"guid", GUIDGenerator::GetGUID(name, fileSize)},
                           {"index", index},
                           {"name", name},
                           {"size", size},
