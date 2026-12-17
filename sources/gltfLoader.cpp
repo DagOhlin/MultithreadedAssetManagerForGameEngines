@@ -4,7 +4,7 @@
 #include <fastgltf/types.hpp>
 #include <fastgltf/tools.hpp>
 
-void GLTFLoader::LoadMesh(std::filesystem::path path, Mesh &returnMesh)
+void GLTFLoader::LoadMesh(std::filesystem::path path, MeshData &returnMesh)
 {
     fastgltf::Parser parser;
 

@@ -25,8 +25,8 @@ void Game::Run()
 
     AudioManager audioManager;
     audioManager.Initialize();
-    
-    MusicTrack* music1 = resourceManager.LoadMusicTrack(12711895794211034651);
+
+    MusicTrack *music1 = resourceManager.LoadMusicTrack(12711895794211034651);
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
     // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
 

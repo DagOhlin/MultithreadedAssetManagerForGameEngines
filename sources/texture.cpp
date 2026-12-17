@@ -22,7 +22,7 @@ void Texture::Initialize(ID3D11Device *device)
     textureDesc.MiscFlags = 0;
 
     D3D11_SUBRESOURCE_DATA texData = {};
-    texData.pSysMem = this->textureData.data();
+    texData.pSysMem = this->textureData;
     texData.SysMemPitch = this->width * 4; // It has to be 4
     texData.SysMemSlicePitch = 0;
 
@@ -36,19 +36,6 @@ void Texture::Initialize(ID3D11Device *device)
 
     if (FAILED(hr2))
         throw std::runtime_error("Failed to create Shader Resource View");
-}
-
-void Texture::Initialize(ID3D11Device *device, unsigned char *data, unsigned int width, unsigned int height)
-{
-    this->SetValues(data, width, height);
-    this->Initialize(device);
-}
-
-void Texture::SetValues(unsigned char *data, unsigned int width, unsigned int height)
-{
-    this->width = width;
-    this->height = height;
-    std::copy(data, data + width * height * 4, std::back_inserter(this->textureData));
 }
 
 ID3D11ShaderResourceView *Texture::GetShaderResourceView()

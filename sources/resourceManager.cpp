@@ -13,18 +13,40 @@ ResourceManager::~ResourceManager()
 void ResourceManager::Initialize(ID3D11Device *borrowedDevice)
 {
     this->borrowedDevice = borrowedDevice;
-    this->assetPool.Initialize((1 << 20) * 4, 100);
+    this->assetPool.Initialize(128, 20);
+    this->dataPool.Initialize((1 << 20) * 4, 100);
     this->runPackager();
     this->readAndLogAllPackages();
 }
 
 void ResourceManager::ShutDown()
 {
+    // Call destructors on pool allocated memory
+    // Don't need to free data since pools will be cleared right after
+    for (auto it = this->textureLibrary.begin(); it != this->textureLibrary.end(); ++it)
+    {
+        it->second->~Texture();
+    }
+
+    for (auto it = this->meshLibrary.begin(); it != this->meshLibrary.end(); ++it)
+    {
+        it->second->~Mesh();
+    }
+
+    for (auto it = this->musicTrackLibrary.begin(); it != this->musicTrackLibrary.end(); ++it)
+    {
+        it->second->~MusicTrack();
+    }
+
+    // Clear the pools releasing all memory
     this->assetPool.Clear();
+    this->dataPool.Clear();
 }
 
 Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
+    this->timeSinceAccessed[guid] = 0;
+
     auto textureLibIterator = textureLibrary.find(guid);
     if (textureLibIterator != textureLibrary.end())
         return textureLibIterator->second;
@@ -42,16 +64,29 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
     auto *h = static_cast<GETextureHeader *>(rawAssetData);
     auto *pixels = reinterpret_cast<unsigned char *>(h + 1);
 
-    Texture *texture = new Texture();
-    texture->Initialize(this->borrowedDevice, pixels, h->width, h->height);
+    // Allocate asset
+    void *memTemp = TryAllocateFromPool(this->assetPool, sizeof(Texture), "Could not allocate texture");
+    Texture *texture = new (memTemp) Texture; // calls the constructor
+
+    // Allocate data
+    texture->width = h->width;
+    texture->height = h->height;
+    uint32_t size = h->width * h->height * 4;
+    texture->textureData = TryAllocateFromPool(this->dataPool, size, "Could not allocate texture data");
+    std::copy(pixels, pixels + size, static_cast<unsigned char *>(texture->textureData));
+
+    texture->Initialize(this->borrowedDevice);
+
+    // Free temp data
+    this->dataPool.Free(rawAssetData);
 
     textureLibrary[guid] = texture;
-    this->timeSinceAccessed[guid] = 0;
     return texture;
 }
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
+    this->timeSinceAccessed[guid] = 0;
 
     auto meshLibIterator = meshLibrary.find(guid);
     if (meshLibIterator != meshLibrary.end())
@@ -73,23 +108,38 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
         throw std::runtime_error("asset not found in packages");
     }
 
-    Mesh *mesh = new Mesh();
     auto *h = static_cast<GEMeshHeader *>(rawAssetData);
     auto *v = reinterpret_cast<Vertex *>(h + 1);
     auto *i = reinterpret_cast<uint32_t *>(v + h->vertexCount);
-    mesh->vertices.assign(v, v + h->vertexCount);
-    mesh->indices.assign(i, i + h->indexCount);
-    meshLibrary[guid] = mesh;
-    this->timeSinceAccessed[guid] = 0;
 
-    mesh->GetVertexBuffer().Initialize(this->borrowedDevice, sizeof(Vertex), mesh->vertices.size(), mesh->vertices.data(), false);
-    mesh->GetIndexBuffer().Initialize(this->borrowedDevice, mesh->indices.size(), mesh->indices.data());
+    // Allocate asset
+    void *memTemp = TryAllocateFromPool(this->assetPool, sizeof(Mesh), "Could not allocate mesh");
+    Mesh *mesh = new (memTemp) Mesh; // calls the constructor
+
+    // Allocate data
+    mesh->vertexCount = h->vertexCount;
+    mesh->indexCount = h->indexCount;
+
+    mesh->vertices = (Vertex *)TryAllocateFromPool(this->dataPool, mesh->vertexCount * sizeof(Vertex), "Could not allocate vertex data");
+    std::copy(v, v + h->vertexCount, mesh->vertices);
+
+    mesh->indices = (uint32_t *)TryAllocateFromPool(this->dataPool, mesh->indexCount * sizeof(uint32_t), "Could not allocate index data");
+    std::copy(i, i + h->indexCount, mesh->indices);
+
+    mesh->GetVertexBuffer().Initialize(this->borrowedDevice, sizeof(Vertex), mesh->vertexCount, mesh->vertices, false);
+    mesh->GetIndexBuffer().Initialize(this->borrowedDevice, mesh->indexCount, mesh->indices);
+
+    // Free temp data
+    this->dataPool.Free(rawAssetData);
+
+    meshLibrary[guid] = mesh;
+
     return mesh;
 }
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 {
-   auto trackIterator = musicTrackLibrary.find(guid);
+    auto trackIterator = musicTrackLibrary.find(guid);
     if (trackIterator != musicTrackLibrary.end())
         return trackIterator->second;
 
@@ -99,7 +149,9 @@ MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
     if (locationIterator->second.assetType != AUDIO)
         throw std::runtime_error("GUID is not audio");
 
-    MusicTrack *track = new MusicTrack();
+    void *memTemp = TryAllocateFromPool(this->assetPool, sizeof(MusicTrack), "Could not allocate music track");
+    MusicTrack *track = new (memTemp) MusicTrack; // calls the constructor
+
     track->LoadFile(std::string(PACKAGE_DIR) + locationIterator->second.filePath);
 
     musicTrackLibrary[guid] = track;
@@ -228,7 +280,7 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
                 meshLoader = &objLoader;
             else
                 meshLoader = &gltfLoader;
-            Mesh mesh;
+            MeshData mesh;
             try
             {
                 meshLoader->LoadMesh(entry.path(), mesh);
@@ -256,7 +308,7 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
             type = "Texture";
             name = entry.path().stem().string() + ".getex";
 
-            Texture texture;
+            TextureData texture;
             try
             {
                 textureLoader.LoadTexture(entry.path(), texture);
@@ -279,12 +331,12 @@ void ResourceManager::packPackage(std::string folderName, std::string packageNam
         else if (fileExtension == ".wav")
         {
             zip_uint64_t fileSize = fs::file_size(entry.path());
-            header.push_back({{"guid",  GUIDGenerator::GetGUID(name, fileSize)},
-                            {"index", 0},
-                            {"name",  name},
-                            {"size",  fileSize},
-                            {"type",  "Audio"},
-                            {"file",  folderName + "/" + name}});
+            header.push_back({{"guid", GUIDGenerator::GetGUID(name, fileSize)},
+                              {"index", 0},
+                              {"name", name},
+                              {"size", fileSize},
+                              {"type", "Audio"},
+                              {"file", folderName + "/" + name}});
             continue;
         }
         else
@@ -355,45 +407,13 @@ void ResourceManager::runPackager()
 void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType assetType)
 {
     // this func does not check asset type expected vs incomong at the moment
-    void *buffer = assetPool.Allocate((unsigned int)assetLocation.size);
-    if (!buffer)
-    {
-        std::cerr << "No room in pool for " << assetLocation.assetDisplayName << '\n';
-
-        // create a new vector with the loaded resources
-        // there could potentially be away to do this faster using ranges in c++23 if we switch to that
-        std::vector<GEGUID> allocatedAssets;
-        allocatedAssets.reserve(this->timeSinceAccessed.size());
-
-        for (auto keyvalue : this->timeSinceAccessed)
-        {
-            allocatedAssets.push_back(keyvalue.first);
-        }
-
-        // sort the vector based on timesineaccessed
-        std::sort(allocatedAssets.begin(), allocatedAssets.end(), [&](GEGUID a, GEGUID b)
-                  { return this->timeSinceAccessed[a] < this->timeSinceAccessed[b]; });
-
-        // if the last one is not time 0, then kick it out, and then allocate :D
-        if (this->timeSinceAccessed.at(allocatedAssets.back()) > 0)
-        {
-            std::cout << "Evicting unused memory: " << this->assetInPackageLocations[allocatedAssets.back()].assetDisplayName << std::endl;
-            RemoveAssetFromMemory(allocatedAssets.back());
-            buffer = assetPool.Allocate((unsigned int)assetLocation.size);
-        }
-        else // if it is 0, then it's needed, so it's all over
-        {
-            std::cerr << "Memory limit has been reached and there's nothing to evict! Printing list of loaded resources:" << std::endl;
-            this->DumpResources();
-
-            throw std::runtime_error("The allocator is full and there's nothing to evict!");
-        }
-    }
+    std::string errorMessage = "No room in pool for " + assetLocation.assetDisplayName;
+    void *buffer = TryAllocateFromPool(this->dataPool, (unsigned int)assetLocation.size, errorMessage);
     int err = 0;
     zip_t *za = zip_open(assetLocation.packagePath.c_str(), ZIP_RDONLY, &err);
     if (!za)
     {
-        assetPool.Free(buffer);
+        dataPool.Free(buffer);
         return nullptr;
     }
 
@@ -401,7 +421,7 @@ void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType 
     if (!zf)
     {
         zip_close(za);
-        assetPool.Free(buffer);
+        dataPool.Free(buffer);
         return nullptr;
     }
 
@@ -412,10 +432,44 @@ void *ResourceManager::LoadAssetToMemory(AssetLocation assetLocation, AssetType 
     if (bytesRead != (zip_int64_t)assetLocation.size)
     {
         std::cerr << "Failed to read " << assetLocation.assetDisplayName << '\n';
-        assetPool.Free(buffer);
+        dataPool.Free(buffer);
         return nullptr;
     }
     return buffer;
+}
+
+bool ResourceManager::MakeSpaceForAssets()
+{
+    // create a new vector with the loaded resources
+    // there could potentially be away to do this faster using ranges in c++23 if we switch to that
+    std::vector<GEGUID> allocatedAssets;
+    allocatedAssets.reserve(this->timeSinceAccessed.size());
+
+    for (auto keyvalue : this->timeSinceAccessed)
+    {
+        allocatedAssets.push_back(keyvalue.first);
+    }
+
+    // sort the vector based on timesineaccessed
+    std::sort(allocatedAssets.begin(), allocatedAssets.end(), [&](GEGUID a, GEGUID b)
+              { return this->timeSinceAccessed[a] < this->timeSinceAccessed[b]; });
+
+    // if the last one is not time 0, then kick it out, and then allocate :D
+    if (this->timeSinceAccessed.at(allocatedAssets.back()) > 0)
+    {
+        std::cout << "Evicting unused memory: " << this->assetInPackageLocations[allocatedAssets.back()].assetDisplayName << std::endl;
+        RemoveAssetFromMemory(allocatedAssets.back());
+        return true;
+    }
+    else // if it is 0, then it's needed, so it's all over
+    {
+        std::cerr << "Memory limit has been reached and there's nothing to evict! Printing list of loaded resources:" << std::endl;
+        this->DumpResourcesToConsole();
+
+        throw std::runtime_error("The allocator is full and there's nothing to evict!");
+    }
+
+    return false;
 }
 
 void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
@@ -425,10 +479,17 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
     switch (type)
     {
     case AssetType::MESH:
+        this->dataPool.Free(this->meshLibrary.at(guid)->vertices);
+        this->dataPool.Free(this->meshLibrary.at(guid)->indices);
+
+        this->meshLibrary.at(guid)->~Mesh();
         this->assetPool.Free(this->meshLibrary.at(guid));
         this->meshLibrary.erase(this->meshLibrary.find(guid));
         break;
     case AssetType::TEXTURE:
+        this->dataPool.Free(this->textureLibrary.at(guid)->textureData);
+
+        this->textureLibrary.at(guid)->~Texture();
         this->assetPool.Free(this->textureLibrary.at(guid));
         this->textureLibrary.erase(this->textureLibrary.find(guid));
         break;
@@ -437,11 +498,27 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
         throw std::runtime_error("Don't know how to remove this type");
     }
 
-    this->assetInPackageLocations.erase(this->assetInPackageLocations.find(guid));
+    // this->assetInPackageLocations.erase(this->assetInPackageLocations.find(guid));
     this->timeSinceAccessed.erase(this->timeSinceAccessed.find(guid));
 }
 
-void ResourceManager::DumpResources()
+void *ResourceManager::TryAllocateFromPool(PoolAllocator &allocator, unsigned int size, std::string errorMessage)
+{
+    void *returnValue = allocator.Allocate(size);
+    if (!returnValue)
+    {
+        std::cerr << errorMessage << std::endl;
+
+        while (!returnValue && MakeSpaceForAssets())
+        {
+            returnValue = allocator.Allocate(size);
+        }
+    }
+
+    return returnValue;
+}
+
+void ResourceManager::DumpResourcesToConsole()
 {
     for (auto keyvalue : this->assetInPackageLocations)
     {
@@ -462,7 +539,7 @@ void ResourceManager::DumpResources()
 
 void ResourceManager::AgeResources()
 {
-    for (auto keyvalue : this->timeSinceAccessed)
+    for (auto &keyvalue : this->timeSinceAccessed)
     {
         keyvalue.second++;
     }
