@@ -15,11 +15,19 @@ bool EvictionTest::UpdateTest(unsigned int frame)
 
     if (this->testIterator == 0)
     {
-        return Test1(frame);
+        bool finished = Test1(frame);
+        if (finished)
+        {
+            this->testIterator++;
+        }
     }
     else if (this->testIterator == 1)
     {
-        // return Test2(frame);
+        bool finished = Test2(frame);
+        if (finished)
+        {
+            return true;
+        }
     }
 
     this->testResourceManager.AgeResources();
@@ -83,7 +91,7 @@ bool EvictionTest::Test1(unsigned int frame)
 
         if (frame == 5)
         {
-            std::cout << "test succeeded" << std::endl;
+            std::cout << "================ Simple test succeeded ================" << std::endl;
             return true;
         }
         else
@@ -97,6 +105,8 @@ bool EvictionTest::Test1(unsigned int frame)
 
 bool EvictionTest::Test2(unsigned int frame)
 {
+    std::cout << "frame: " << std::to_string(frame) << std::endl;
+
     try
     {
         for (auto guid : this->loadedMeshes)
@@ -106,7 +116,7 @@ bool EvictionTest::Test2(unsigned int frame)
 
         // Skip first
         auto it = this->loadedTextures.begin();
-        ++it;
+        it = this->loadedTextures.erase(it);
         for (it; it != this->loadedTextures.end(); ++it)
         {
             this->testResourceManager.LoadTexture(*it);
@@ -122,25 +132,20 @@ bool EvictionTest::Test2(unsigned int frame)
         this->testResourceManager.LoadTexture(guid);
         this->texIterator++;
         this->loadedTextures.push_back(guid);
-
-        return false;
     }
     catch (const std::exception &e)
     {
         std::string error = e.what();
-        if (error == "Failed test")
-            throw std::runtime_error("Failed test");
-
         std::cout << "Error message: " << e.what() << '\n';
 
-        if (frame == 5)
-        {
-            std::cout << "test succeeded" << std::endl;
-            return true;
-        }
-        else
-        {
-            throw std::runtime_error("Failed test");
-        }
+        throw std::runtime_error("Failed test");
     }
+
+    if (frame > 10)
+    {
+        std::cout << "================ Evict test succeded ================" << std::endl;
+        return true;
+    }
+
+    return false;
 }
