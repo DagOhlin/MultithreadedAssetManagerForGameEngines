@@ -46,8 +46,9 @@ void ResourceManager::ShutDown()
 
 Texture *ResourceManager::LoadTexture(GEGUID guid)
 {
+    std::unique_lock<std::mutex> lock(this->managerMutex, std::defer_lock);
     if (this->useMutexLocks)
-        std::lock_guard<std::mutex> lock(this->managerMutex);
+        lock.lock();
 
     this->timeSinceAccessed[guid] = 0;
 
@@ -90,8 +91,9 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 
 Mesh *ResourceManager::LoadMesh(GEGUID guid)
 {
+    std::unique_lock<std::mutex> lock(this->managerMutex, std::defer_lock);
     if (this->useMutexLocks)
-        std::lock_guard<std::mutex> lock(this->managerMutex);
+        lock.lock();
 
     this->timeSinceAccessed[guid] = 0;
 
@@ -146,8 +148,9 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
 MusicTrack *ResourceManager::LoadMusicTrack(GEGUID guid)
 {
+    std::unique_lock<std::mutex> lock(this->managerMutex, std::defer_lock);
     if (this->useMutexLocks)
-        std::lock_guard<std::mutex> lock(this->managerMutex);
+        lock.lock();
 
     auto trackIterator = musicTrackLibrary.find(guid);
     if (trackIterator != musicTrackLibrary.end())
@@ -550,6 +553,9 @@ void ResourceManager::DumpResourcesToConsole()
 
 void ResourceManager::AgeResources()
 {
+    std::unique_lock<std::mutex> lock(this->managerMutex, std::defer_lock);
+    if (this->useMutexLocks)
+        lock.lock();
     for (auto &keyvalue : this->timeSinceAccessed)
     {
         keyvalue.second++;
@@ -558,8 +564,9 @@ void ResourceManager::AgeResources()
 
 std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
 {
+    std::unique_lock<std::mutex> lock(this->managerMutex, std::defer_lock);
     if (this->useMutexLocks)
-        std::lock_guard<std::mutex> lock(this->managerMutex);
+        lock.lock();
 
     auto assetIterator = this->assetInPackageLocations.find(guid);
     if (assetIterator != this->assetInPackageLocations.end())
