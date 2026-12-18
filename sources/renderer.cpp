@@ -22,8 +22,8 @@ void Renderer::Initialize(const Window &window)
     this->gameObjects.emplace_back();
     this->gameObjects.back().mesh = 6333907837073342634;
     this->gameObjects.back().texture = 11215322672202796301;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
-    this->gameObjects.back().transform.rotation.y = std::numbers::pi;
+    // this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
+    //  this->gameObjects.back().transform.rotation.y = std::numbers::pi;
     this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 
     this->gameObjects.emplace_back();
@@ -31,15 +31,15 @@ void Renderer::Initialize(const Window &window)
     this->gameObjects.back().texture = 16737321093888234713;
     this->gameObjects.back().transform.position.x = 10;
     // this->gameObjects.back().transform.rotation.y = std::numbers::pi / 2;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
+    // this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
     this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 
     this->gameObjects.emplace_back();
     this->gameObjects.back().mesh = 13818003764664554658;
     this->gameObjects.back().texture = 16737321093888234713;
     this->gameObjects.back().transform.position.x = -10;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
-    // this->gameObjects.back().transform.rotation.y = std::numbers::pi / 2;
+    // this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
+    //  this->gameObjects.back().transform.rotation.y = std::numbers::pi / 2;
     this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 }
 
@@ -105,7 +105,7 @@ void Renderer::Render()
         this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
         // Bind world matrix
-        gameObject.transform.rotation.y += 0.01;
+        // gameObject.transform.rotation.y += 0.01;
         gameObject.transform.UpdateBuffer(this->immediateContext.Get());
         auto &wmBuffer = gameObject.transform.GetWorldMatrixBuffer();
         ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
@@ -164,7 +164,7 @@ void Renderer::CreateDeviceAndSwapchain(const Window &window)
     swapChainDesc.Flags = 0;
 
     UINT deviceFlags = 0;
-    // deviceFlags |= D3D11_CREATE_DEVICE_DEBUG; // Uncomment to enable device debug
+    deviceFlags |= D3D11_CREATE_DEVICE_DEBUG; // Uncomment to enable device debug
 
     HRESULT hr = D3D11CreateDeviceAndSwapChain(
         nullptr, D3D_DRIVER_TYPE_HARDWARE, nullptr, deviceFlags, nullptr, 0, D3D11_SDK_VERSION, &swapChainDesc,
@@ -223,7 +223,7 @@ void Renderer::CreateRasterizerState()
 {
     D3D11_RASTERIZER_DESC rastDesc;
     ZeroMemory(&rastDesc, sizeof(rastDesc));
-    rastDesc.CullMode = D3D11_CULL_BACK;
+    rastDesc.CullMode = D3D11_CULL_NONE;
     rastDesc.DepthClipEnable = TRUE;
     rastDesc.FillMode = D3D11_FILL_SOLID;
     this->rasterizer.Initialize(this->device.Get(), &rastDesc);
