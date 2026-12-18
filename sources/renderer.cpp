@@ -238,6 +238,8 @@ void Renderer::LoadShaders()
 
 void Renderer::CreateCamera()
 {
+    this->camera.transform.position.z = -5.0f;
+
     auto cameraMatrix = this->camera.GetCameraMatrix();
     this->cameraBuffer.Initialize(this->device.Get(), sizeof(Camera::CameraMatrixContainer), &cameraMatrix, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
 }
