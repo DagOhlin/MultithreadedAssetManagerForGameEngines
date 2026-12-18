@@ -4,6 +4,7 @@
 #include <d3d11.h>
 
 #include "constantBuffer.hpp"
+#include "vector3.hpp"
 
 class Transform
 {
@@ -22,6 +23,10 @@ public:
 
     WorldMatrixContainer GetWorldMatrix();
     ConstantBuffer &GetWorldMatrixBuffer();
+
+    Vector3 position;
+    Vector3 rotation;
+    Vector3 scale;
 
 private:
     ConstantBuffer worldMatrixBuffer;

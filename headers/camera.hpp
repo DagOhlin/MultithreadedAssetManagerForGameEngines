@@ -1,6 +1,7 @@
 #pragma once
 
 #include <DirectXMath.h>
+#include "transform.hpp"
 
 class Camera
 {
@@ -15,4 +16,6 @@ public:
     };
 
     CameraMatrixContainer GetCameraMatrix();
+
+    Transform transform;
 };
