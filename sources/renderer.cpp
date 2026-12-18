@@ -16,7 +16,7 @@ void Renderer::Initialize(const Window &window)
     CreateSampler();
 
     CreateCamera();
-    this->transform.Initialize(this->device.Get());
+    this->transform.InitializeBuffer(this->device.Get());
 }
 
 void Renderer::Shutdown()
@@ -78,7 +78,7 @@ void Renderer::Render()
     this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
     // Bind world matrix
-    this->transform.Update(this->immediateContext.Get());
+    this->transform.UpdateBuffer(this->immediateContext.Get());
     auto &wmBuffer = this->transform.GetWorldMatrixBuffer();
     ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
     this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
