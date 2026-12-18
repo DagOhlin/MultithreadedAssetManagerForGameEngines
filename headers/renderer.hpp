@@ -13,6 +13,7 @@
 #include "constantBuffer.hpp"
 #include "transform.hpp"
 #include "textureLoader.hpp"
+#include "gameObject.hpp"
 
 class Renderer
 {
@@ -26,8 +27,9 @@ public:
     void Render();
     void Present();
 
-    ID3D11Device* getDevice();
-    ID3D11DeviceContext* getContext();
+    ID3D11Device *GetDevice();
+    ID3D11DeviceContext *getContext();
+
 private:
     Microsoft::WRL::ComPtr<ID3D11Device> device;
     Microsoft::WRL::ComPtr<ID3D11DeviceContext> immediateContext;
@@ -44,8 +46,8 @@ private:
 
     Camera camera;
     ConstantBuffer cameraBuffer;
-    Transform transform;
-    
+
+    std::vector<GameObject> gameObjects;
 
     void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);

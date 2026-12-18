@@ -16,7 +16,15 @@ void Renderer::Initialize(const Window &window)
     CreateSampler();
 
     CreateCamera();
-    this->transform.Initialize(this->device.Get());
+    this->gameObjects.emplace_back();
+    this->gameObjects.back().mesh = 6333907837073342634;
+    this->gameObjects.back().texture = 11215322672202796301;
+    this->gameObjects.back().transform.Initialize(this->device.Get());
+
+    this->gameObjects.emplace_back();
+    this->gameObjects.back().mesh = 1508608331571731836;
+    this->gameObjects.back().texture = 16737321093888234713;
+    this->gameObjects.back().transform.Initialize(this->device.Get());
 }
 
 void Renderer::Shutdown()
@@ -32,12 +40,6 @@ void Renderer::Render()
     // Set sampler
     ID3D11SamplerState *s = this->sampler.GetSamplerState();
     immediateContext->PSSetSamplers(0, 1, &s);
-
-    // Temp bind texture
-    Texture *texture;
-    texture = resourceManager.LoadTexture(3102071697734736315);
-    ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
-    this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
     // Sets rendertarget and clears it
     const float clearColor[4] = {0, .5, .5, 1};
@@ -66,25 +68,32 @@ void Renderer::Render()
     ID3D11Buffer *buffer = this->cameraBuffer.GetBuffer();
     this->immediateContext->VSSetConstantBuffers(0, 1, &buffer);
 
-    // Bind mesh
-    Mesh *mesh;
-    mesh = resourceManager.LoadMesh(6333907837073342634);
-    auto &vb = mesh->GetVertexBuffer();
-    UINT stride = vb.GetVertexSize();
-    ID3D11Buffer *vBuff = vb.GetBuffer();
-    UINT offset = 0;
+    for (auto &gameObject : this->gameObjects)
+    {
+        // Bind texture
+        Texture *texture = resourceManager.LoadTexture(gameObject.texture);
+        ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
+        this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
-    this->immediateContext->IASetVertexBuffers(0, 1, &vBuff, &stride, &offset);
-    this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
+        // Bind mesh
+        Mesh *mesh = resourceManager.LoadMesh(gameObject.mesh);
+        auto &vb = mesh->GetVertexBuffer();
+        UINT stride = vb.GetVertexSize();
+        ID3D11Buffer *vBuff = vb.GetBuffer();
+        UINT offset = 0;
 
-    // Bind world matrix
-    this->transform.Update(this->immediateContext.Get());
-    auto &wmBuffer = this->transform.GetWorldMatrixBuffer();
-    ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
-    this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
+        this->immediateContext->IASetVertexBuffers(0, 1, &vBuff, &stride, &offset);
+        this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
-    // Drawcall
-    this->immediateContext->DrawIndexed(mesh->GetIndexBuffer().GetIndexCount(), 0, 0);
+        // Bind world matrix
+        gameObject.transform.Update(this->immediateContext.Get());
+        auto &wmBuffer = gameObject.transform.GetWorldMatrixBuffer();
+        ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
+        this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
+
+        // Drawcall
+        this->immediateContext->DrawIndexed(mesh->GetIndexBuffer().GetIndexCount(), 0, 0);
+    }
 }
 
 void Renderer::Present()
@@ -92,7 +101,7 @@ void Renderer::Present()
     this->swapChain->Present(1, 0);
 }
 
-ID3D11Device *Renderer::getDevice()
+ID3D11Device *Renderer::GetDevice()
 {
     return this->device.Get();
 }

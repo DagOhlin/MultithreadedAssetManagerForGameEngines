@@ -11,7 +11,7 @@ public:
     float y;
     float z;
 
-    Vector3() = delete;
+    Vector3() { *this = Vector3::Zero(); };
 
     Vector3(float x, float y, float z) : x(x), y(y) {};
     Vector3(float v) : x(v), y(v) {};
