@@ -1,21 +1,31 @@
 #include "camera.hpp"
 
+void Camera::InitializeBuffer(ID3D11Device *device)
+{
+    this->cameraBuffer.Initialize(device, sizeof(this->cameraMatrices), &this->cameraMatrices, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
+}
+
+void Camera::UpdateBuffer(ID3D11DeviceContext *context)
+{
+    this->cameraBuffer.UpdateBuffer(context, &this->cameraMatrices);
+}
+
 Camera::CameraMatrixContainer Camera::GetCameraMatrix()
 {
-    CameraMatrixContainer matrix{};
+    CameraMatrixContainer data{};
 
-    matrix.cameraPosition = DirectX::XMVectorSet(0, 0, -10, 1.0f);
-    DirectX::XMVECTOR globalRotation = DirectX::XMVectorSet(0, 0, 0, 1.0f);
+    data.cameraPosition = DirectX::XMVectorSet(this->transform.position.x, this->transform.position.y, this->transform.position.z, 1.0f);
+    DirectX::XMVECTOR globalRotation = DirectX::XMVectorSet(this->transform.rotation.x, this->transform.rotation.y, this->transform.rotation.z, 1.0f);
 
     DirectX::XMVECTOR focusPos = DirectX::XMVectorAdd(
-        matrix.cameraPosition, DirectX::XMVector3Rotate(DirectX::XMVectorSet(0, 0, 1, 0), globalRotation));
+        data.cameraPosition, DirectX::XMVector3Rotate(DirectX::XMVectorSet(0, 0, 1, 0), globalRotation));
     DirectX::XMVECTOR upDir = DirectX::XMVector3Rotate(DirectX::XMVectorSet(0, 1, 0, 0), globalRotation);
-    DirectX::XMMATRIX viewMatrix = DirectX::XMMatrixLookAtLH(matrix.cameraPosition, focusPos, upDir);
+    DirectX::XMMATRIX viewMatrix = DirectX::XMMatrixLookAtLH(data.cameraPosition, focusPos, upDir);
 
     DirectX::XMMATRIX projMatrix = DirectX::XMMatrixPerspectiveFovLH(
         DirectX::XMConvertToRadians(80.0), 16.0 / 9.0, 0.1, 1000);
     DirectX::XMMATRIX viewProjMatrix = viewMatrix * projMatrix;
-    DirectX::XMStoreFloat4x4(&matrix.viewProjectionMatrix, viewProjMatrix);
+    DirectX::XMStoreFloat4x4(&data.viewProjectionMatrix, viewProjMatrix);
 
-    return matrix;
+    return data;
 }
