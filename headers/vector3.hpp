@@ -80,6 +80,30 @@ public:
         return *this;
     }
 
+    bool operator!=(Vector3 const &other)
+    {
+        if(this->x != other.x ||
+           this->y != other.y ||
+           this->z != other.z)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    bool operator==(Vector3 const &other)
+    {
+        if(this->x == other.x &&
+           this->y == other.y &&
+           this->z == other.z)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
     Vector3 operator+(Vector3 const &other)
     {
         return Vector3(this->x + other.x, this->y + other.y, this->z + other.z);

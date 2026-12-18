@@ -12,8 +12,8 @@ public:
     Transform() = default;
     ~Transform() = default;
 
-    void Initialize(ID3D11Device *device);
-    void Update(ID3D11DeviceContext *context);
+    void InitializeBuffer(ID3D11Device *device);
+    void UpdateBuffer(ID3D11DeviceContext *context);
 
     struct alignas(16) WorldMatrixContainer
     {
@@ -24,10 +24,15 @@ public:
     WorldMatrixContainer GetWorldMatrix();
     ConstantBuffer &GetWorldMatrixBuffer();
 
-    Vector3 position;
-    Vector3 rotation;
-    Vector3 scale;
+    Vector3 position = {0, 0, 0};
+    Vector3 rotation = {0, 0, 0};
+    Vector3 scale = {1, 1, 1};
 
 private:
+    WorldMatrixContainer matrices;
     ConstantBuffer worldMatrixBuffer;
+
+    Vector3 oldPosition = {-1, 0, 0}; //-1 is to force matrix to get updated on the first GetWorldMatrix()
+    Vector3 oldRotation = {0, 0, 0};
+    Vector3 oldScale = {1, 1, 1};
 };

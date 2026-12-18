@@ -19,12 +19,12 @@ void Renderer::Initialize(const Window &window)
     this->gameObjects.emplace_back();
     this->gameObjects.back().mesh = 6333907837073342634;
     this->gameObjects.back().texture = 11215322672202796301;
-    this->gameObjects.back().transform.Initialize(this->device.Get());
+    this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 
     this->gameObjects.emplace_back();
     this->gameObjects.back().mesh = 1508608331571731836;
     this->gameObjects.back().texture = 16737321093888234713;
-    this->gameObjects.back().transform.Initialize(this->device.Get());
+    this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 }
 
 void Renderer::Shutdown()
@@ -86,7 +86,7 @@ void Renderer::Render()
         this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
         // Bind world matrix
-        gameObject.transform.Update(this->immediateContext.Get());
+        gameObject.transform.UpdateBuffer(this->immediateContext.Get());
         auto &wmBuffer = gameObject.transform.GetWorldMatrixBuffer();
         ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
         this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
