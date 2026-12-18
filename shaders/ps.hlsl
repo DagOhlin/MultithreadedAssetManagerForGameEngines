@@ -11,7 +11,7 @@ struct PixelShaderInput
 Texture2D tex : register(t0);
 SamplerState mainSampler : register(s0);
 
-static const float3 lightVector = float3(1.0, 5.0, -3.0);
+static const float3 lightVector = float3(0.0, 10.0, 10.0);
 
 float4 main(PixelShaderInput input) : SV_TARGET
 {
@@ -25,6 +25,7 @@ float4 main(PixelShaderInput input) : SV_TARGET
     float3 R = reflect(-L, N);
     float3 diffuse = max(dot(N, L), 0.0025);
 
-    float3 color = tex.Sample(mainSampler, float2(input.uv.x, 1 - input.uv.y)).rgb * 2;
+    float intensity = 10; // temp idk
+    float3 color = tex.Sample(mainSampler, float2(input.uv.x, 1 - input.uv.y)).rgb * intensity;
     return float4(min(0.1 + diffuse, 1.0) * color.rgb, 1.0);
 }
