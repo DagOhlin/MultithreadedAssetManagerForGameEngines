@@ -14,8 +14,8 @@ public:
     Vector3() = default;
     ~Vector3() = default;
 
-    Vector3(float x, float y, float z) : x(x), y(y), z(z){};
-    Vector3(float v) : x(v), y(v), z(v){};
+    Vector3(float x, float y, float z) : x(x), y(y), z(z) {};
+    Vector3(float v) : x(v), y(v), z(v) {};
 
     static Vector3 Zero()
     {
@@ -83,9 +83,9 @@ public:
 
     bool operator!=(Vector3 const &other)
     {
-        if(this->x != other.x ||
-           this->y != other.y ||
-           this->z != other.z)
+        if (this->x != other.x ||
+            this->y != other.y ||
+            this->z != other.z)
         {
             return true;
         }
@@ -95,9 +95,9 @@ public:
 
     bool operator==(Vector3 const &other)
     {
-        if(this->x == other.x &&
-           this->y == other.y &&
-           this->z == other.z)
+        if (this->x == other.x &&
+            this->y == other.y &&
+            this->z == other.z)
         {
             return true;
         }

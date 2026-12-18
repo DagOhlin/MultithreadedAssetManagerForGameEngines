@@ -21,14 +21,14 @@ void Game::Run()
     Renderer renderer;
     renderer.Initialize(window);
 
-    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.getDevice(), renderer.getContext(), window);
-    resourceManager.Initialize(renderer.getDevice(), false);
+    this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.GetDevice(), renderer.getContext(), window);
+    resourceManager.Initialize(renderer.GetDevice(), false);
     resourceManager.runPackager();
     AudioManager audioManager;
     audioManager.Initialize();
 
     Tests tests;
-    tests.Initialize(renderer.getDevice());
+    tests.Initialize(renderer.GetDevice());
 
     MusicTrack *music1 = resourceManager.LoadMusicTrack(12711895794211034651);
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
