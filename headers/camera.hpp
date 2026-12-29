@@ -1,6 +1,8 @@
 #pragma once
 
 #include <DirectXMath.h>
+#include <d3d11.h>
+#include <DirectXCollision.h>
 #include "transform.hpp"
 
 class Camera
@@ -9,8 +11,8 @@ public:
     Camera() = default;
     ~Camera() = default;
 
-    void InitializeBuffer(ID3D11Device* device);
-    void UpdateBuffer(ID3D11DeviceContext* context);
+    void InitializeBuffer(ID3D11Device *device);
+    void UpdateBuffer(ID3D11DeviceContext *context);
 
     struct alignas(16) CameraMatrixContainer
     {
@@ -19,6 +21,7 @@ public:
     };
 
     CameraMatrixContainer GetCameraMatrix();
+    DirectX::BoundingFrustum GetCameraFrustum();
     Transform transform;
 
 private:
