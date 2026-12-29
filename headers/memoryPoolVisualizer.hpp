@@ -27,8 +27,16 @@ public:
     void AddBlock(int start, int size, BlockType type);
     void AddBaseContent();
 
+    // Call once per frame with the pool's current usage
+    void PushUsageSample(float usedBytes);
+    void DrawUsageHistogram(float capacityBytes);
+
     std::vector<MemRectangle> memoryLayoutRectangles;
 
 private:
+    static constexpr int HISTORYSIZE = 10;
+
     MemRectangle layoutBaseBlock;
+    float usageHistory[HISTORYSIZE] = {};
+    int   historyOffset = 0; // index that the NEXT sample will be written to (= oldest sample)
 };
