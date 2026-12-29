@@ -16,6 +16,10 @@ public:
     virtual void Free(void *pointer) override;                                // Frees memory
     virtual void Clear() override;                                            // Frees all associated data
 
+    //These are only used for visualizing the memory layout
+    uint64_t GetMemorySize();
+    uint64_t GetMemoryStartAsInt();
+
 private:
     void SetupLinkedList();
 

@@ -18,6 +18,9 @@ void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexL
     
     this->readAndLogAllPackages();
     this->useMutexLocks = enableMutexLocks;
+
+    //Only for visualizing memory layout
+    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(200, 200), ImVec2(500, 200), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize());
 }
 
 void ResourceManager::ShutDown()
@@ -86,6 +89,10 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
     this->dataPool.Free(rawAssetData);
 
     textureLibrary[guid] = texture;
+
+    //Only for visualizing the memory layout. ONLY TEST FOR NOW
+    this->memoryVisualizer.AddBlock((uint64_t)texture->textureData, (uint64_t)size, 0);
+
     return texture;
 }
 
@@ -142,6 +149,9 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     this->dataPool.Free(rawAssetData);
 
     meshLibrary[guid] = mesh;
+
+    //Only for visualizing the memory layout
+    //this->memoryVisualizer.AddBlock((uint64_t)texture->textureData, (uint64_t)size, BlockType::TEXTURE);
 
     return mesh;
 }
@@ -592,4 +602,10 @@ std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
     {
         throw std::runtime_error("Invalid GUID");
     }
+}
+
+//Only for visualizing the memory layout
+void ResourceManager::ImGuiPushMemoryLayoutRectangles()
+{
+    this->memoryVisualizer.PushRectangles();
 }

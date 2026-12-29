@@ -13,6 +13,7 @@
 #include "gltfLoader.hpp"
 #include "textureLoader.hpp"
 #include "objLoader.hpp"
+#include "memoryPoolVisualizer.hpp"
 
 #include "musicTrack.hpp"
 
@@ -52,6 +53,7 @@ public:
 
     void AgeResources();
     std::string GetAssetDisplayName(GEGUID guid);
+    void ImGuiPushMemoryLayoutRectangles();
 
     // no, this doesn't load the music file, only a "manager" for streaming from that specific file
     MusicTrack *LoadMusicTrack(GEGUID guid);
@@ -70,6 +72,7 @@ private:
     GLTFLoader gltfLoader;
     ObjLoader objLoader;
     TextureLoader textureLoader;
+    MemoryPoolVisualizer memoryVisualizer;
 
     bool useMutexLocks;
     std::mutex managerMutex;

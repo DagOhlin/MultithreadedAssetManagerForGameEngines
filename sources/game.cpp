@@ -49,6 +49,7 @@ void Game::Run()
 
         music1->UpdateBufferStream();
         renderer.Render();
+        resourceManager.ImGuiPushMemoryLayoutRectangles();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 

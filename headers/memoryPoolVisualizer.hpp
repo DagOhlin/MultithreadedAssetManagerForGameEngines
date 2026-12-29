@@ -5,17 +5,11 @@
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_dx11.h"
 
-enum BlockType
-{
-    TEXTURE,
-    MESH
-};
-
 struct MemRectangle
 {
     ImVec2 position = {};
     ImVec2 size = {1, 1};
-    ImVec2 color = {255, 0}; //only r and b
+    ImColor color = {255, 0, 0, 255};
 };
 
 class MemoryPoolVisualizer
@@ -24,11 +18,14 @@ public:
     MemoryPoolVisualizer() = default;
     ~MemoryPoolVisualizer() = default;
 
-    void AddBlock(int start, int size, BlockType type);
-    void AddBaseContent();
+    void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize);
+    void AddBlock(uint64_t start, uint64_t size, int type);
+    void PushRectangles();
 
     std::vector<MemRectangle> memoryLayoutRectangles;
 
 private:
+    uint64_t actualMemoryStart = 0;
+    uint64_t actualMemorySize = 0;
     MemRectangle layoutBaseBlock;
 };

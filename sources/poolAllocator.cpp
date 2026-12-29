@@ -174,6 +174,18 @@ void PoolAllocator::Clear()
 #endif
 }
 
+//------ONLY-USED-FOR-POOL-VISUALIZATION------
+uint64_t PoolAllocator::GetMemorySize()
+{
+    return (uint64_t)(this->chunkCount * this->chunkSize);
+}
+
+uint64_t PoolAllocator::GetMemoryStartAsInt()
+{
+    return (uint64_t)this->memory;
+}
+//---------------------------------------------
+
 void PoolAllocator::SetupLinkedList()
 {
     // Since using unsigned ints, having this->chunkCount = 0 means this->chunkCount - 1 will be very large
