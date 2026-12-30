@@ -14,13 +14,13 @@ void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexL
 {
     this->borrowedDevice = borrowedDevice;
     this->assetPool.Initialize(128, assetCount);
-    this->dataPool.Initialize((1 << 20) * 4, assetCount * 5);
+    this->dataPool.Initialize((1 << 20) * 4, assetCount * 3);
     
     this->readAndLogAllPackages();
     this->useMutexLocks = enableMutexLocks;
 
     //Only for visualizing memory layout
-    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(10, 10), ImVec2(650, 150), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize());
+    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(10, 10), ImVec2(650, 150), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize(), (1 << 20) * 4);
 }
 
 void ResourceManager::ShutDown()

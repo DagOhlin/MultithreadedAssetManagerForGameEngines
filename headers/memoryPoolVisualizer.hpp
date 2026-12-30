@@ -20,7 +20,7 @@ public:
     MemoryPoolVisualizer() = default;
     ~MemoryPoolVisualizer() = default;
 
-    void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize);
+    void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize, uint64_t memoryBlockSize);
     void AddBlock(uint64_t start, uint64_t size, int type);
     void RemoveBlock(uint64_t start);
     void BuildMemoryLayoutWidget();
@@ -30,6 +30,7 @@ public:
 private:
     uint64_t actualMemoryStart = 0;
     uint64_t actualMemorySize = 0;
+    uint64_t memoryBlockSize = 0;
     MemRectangle layoutBaseBlock;
 
     float textureColourScaler = 1.0f;

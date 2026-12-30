@@ -1,10 +1,11 @@
 #include "memoryPoolVisualizer.hpp"
 
-void MemoryPoolVisualizer::InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize)
+void MemoryPoolVisualizer::InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize, uint64_t memoryBlockSize)
 {
     this->layoutBaseBlock.position = pixelPosition;
     this->layoutBaseBlock.size = pixelSize;
     this->layoutBaseBlock.color = ImColor(180, 180, 200, 255); //grey ish
+    this->memoryBlockSize = memoryBlockSize;
 
     this->actualMemoryStart = memoryStart;
     this->actualMemorySize = memorySize;
@@ -54,6 +55,11 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
         rectangle.color = ImColor(255, 255, 255, 255);
     }
 
+    // MemRectangle internalFragBlock;
+    // internalFragBlock.color = ImColor(10, 10, 10, 255);
+    // internalFragBlock.position = ImVec2(alphaPos + alphaSize, 1);
+    // internalFragBlock.rawMemoryPosition = start;
+    // internalFragBlock.size = ()
     
     this->memoryLayoutRectangles.push_back(rectangle);
 }
