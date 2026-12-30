@@ -40,7 +40,6 @@ private:
     uint64_t actualMemoryStart = 0;
     uint64_t actualMemorySize = 0;
     uint64_t memoryBlockSize = 0;
-    MemRectangle layoutBaseBlock;
 
     float textureColourScaler = 1.0f;
     float meshColourScaler = 1.0f;

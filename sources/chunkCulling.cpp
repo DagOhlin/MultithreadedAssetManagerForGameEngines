@@ -80,7 +80,7 @@ void ChunkCulling::InitializeCircle(ID3D11Device *device,
     {
         float angle = XM_2PI * i / textures.size();
 
-        GameObject *object = new (this->objectPool.Allocate()) GameObject;
+        GameObject *object = new (this->objectPool.Allocate(sizeof(GameObject))) GameObject;
         object->mesh = meshes[pickMesh(rng)];
         object->texture = textures[i];
         object->transform.position = Vector3(center.x + std::sin(angle) * radius,

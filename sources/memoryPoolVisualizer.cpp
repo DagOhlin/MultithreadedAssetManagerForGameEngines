@@ -4,7 +4,7 @@ void MemoryPoolVisualizer::InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 p
 {
     this->layoutBaseBlock.position = pixelPosition;
     this->layoutBaseBlock.size = pixelSize;
-    this->layoutBaseBlock.color = ImColor(180, 180, 200, 255); //grey ish
+    this->layoutBaseBlock.color = ImColor(80, 80, 100, 255); //grey ish
     this->memoryBlockSize = memoryBlockSize;
 
     this->actualMemoryStart = memoryStart;
@@ -55,13 +55,16 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
         rectangle.color = ImColor(255, 255, 255, 255);
     }
 
-    // MemRectangle internalFragBlock;
-    // internalFragBlock.color = ImColor(10, 10, 10, 255);
-    // internalFragBlock.position = ImVec2(alphaPos + alphaSize, 1);
-    // internalFragBlock.rawMemoryPosition = start;
-    // internalFragBlock.size = ()
+    MemRectangle internalFragBlock;
+    internalFragBlock.color = ImColor(10, 10, 10, 255);
+    internalFragBlock.position = ImVec2(alphaPos + alphaSize, 1);
+    internalFragBlock.rawMemoryPosition = start;
+
+    float alphaFragSize = ((double)this->memoryBlockSize - (double)size) / (double)this->actualMemorySize;
+    internalFragBlock.size = ImVec2(alphaFragSize, 1);
     
     this->memoryLayoutRectangles.push_back(rectangle);
+    this->memoryLayoutRectangles.push_back(internalFragBlock);
 }
 
 void MemoryPoolVisualizer::RemoveBlock(uint64_t start)
@@ -71,7 +74,6 @@ void MemoryPoolVisualizer::RemoveBlock(uint64_t start)
         if(start == this->memoryLayoutRectangles[i].rawMemoryPosition)
         {
             this->memoryLayoutRectangles.erase(this->memoryLayoutRectangles.begin() + i);
-            return;
         }
     }
     
@@ -107,6 +109,7 @@ void MemoryPoolVisualizer::BuildMemoryLayoutWidget()
         ImGui::GetWindowDrawList()->AddRectFilled(minPos, maxPos, this->memoryLayoutRectangles[i].color);
     }
     
+    float deltaTime = 1 / ImGui::GetIO().Framerate;
 }
 
 
