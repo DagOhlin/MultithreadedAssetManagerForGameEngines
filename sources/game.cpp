@@ -11,7 +11,7 @@
 #include "audioManager.hpp"
 #include "tests.hpp"
 
-//jsut for printing fps
+// jsut for printing fps
 static void ShowFpsWindow()
 {
     float fps = ImGui::GetIO().Framerate;
@@ -34,6 +34,7 @@ void Game::Run()
 
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.GetDevice(), renderer.getContext(), window);
     resourceManager.Initialize(renderer.GetDevice(), false, 10);
+    // resourceManager.Initialize(renderer.GetDevice(), false, 20);
     resourceManager.runPackager();
     AudioManager audioManager;
     audioManager.Initialize();
@@ -55,7 +56,7 @@ void Game::Run()
     {
         this->imguiManager.imguiAtFrameStart();
         resourceManager.PushSample();
-        
+
         running = window.HandleEvents();
         ShowFpsWindow();
         tests.UpdateTests();
