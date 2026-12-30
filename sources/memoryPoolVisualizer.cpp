@@ -122,5 +122,5 @@ void MemoryPoolVisualizer::PushUsageSample(float usedBytes)
 void MemoryPoolVisualizer::DrawUsageHistogram(float capacityBytes)
 {
     // values_offset let ImGui know where"oldest value" is + draws oldest to newest, left to right
-    ImGui::PlotHistogram("##usage", usageHistory, HISTORYSIZE, historyOffset, "Pool usage (last 10 frames)", 0.0f, capacityBytes, ImVec2(0, 80));
+    ImGui::PlotHistogram("##usage", usageHistory, HISTORYSIZE, historyOffset, "Pool usage (last 10 seconds)", 0.0f, capacityBytes, ImVec2(0, 80));
 }

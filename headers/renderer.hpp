@@ -48,7 +48,7 @@ private:
     Camera camera;
     ConstantBuffer cameraBuffer;
     Camera topDownCamera;
-    bool topDown = true; // Changes which camera is used
+    bool topDown = false; // Changes which camera is used
 
     ChunkCulling culling;
 

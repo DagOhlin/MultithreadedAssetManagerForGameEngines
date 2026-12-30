@@ -27,8 +27,8 @@ void Renderer::Initialize(const Window &window)
         14294750221806821987, 15911658686308147507, 3491568270567715028, 2539752131781512585, 962124607959776247,
         11215322672202796301};
 
-    this->culling.Initialize(this->device.Get(), meshes, textures, 16, 16, 32, 10);
-    //this->culling.InitializeCircle(this->device.Get(), meshes, textures, Vector3(32 * 8, 0, 32 * 8), 10);
+    //this->culling.Initialize(this->device.Get(), meshes, textures, 16, 16, 32, 10);
+    this->culling.InitializeCircle(this->device.Get(), meshes, textures, Vector3(32 * 8, 0, 32 * 8), 10);
     this->camera.transform.position = Vector3(32 * 8, 0, 32 * 8);
     this->topDownCamera.transform.position = Vector3(32 * 8, 350, 32 * 8);
     this->topDownCamera.transform.rotation = Vector3(90, 0, 0);
@@ -75,7 +75,7 @@ void Renderer::Render()
     this->immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
     // Rotate camera
-    this->camera.transform.rotation.y += 0.1;
+    this->camera.transform.rotation.y += (50 / ImGui::GetIO().Framerate);
 
     // Bind camera
     Camera mainCamera = this->topDown ? this->topDownCamera : this->camera;
