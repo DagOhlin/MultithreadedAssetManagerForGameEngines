@@ -14,6 +14,7 @@
 #include "transform.hpp"
 #include "textureLoader.hpp"
 #include "gameObject.hpp"
+#include "chunkCulling.hpp"
 
 class Renderer
 {
@@ -46,8 +47,10 @@ private:
 
     Camera camera;
     ConstantBuffer cameraBuffer;
+    Camera topDownCamera;
+    bool topDown = false; // Changes which camera is used
 
-    std::vector<GameObject> gameObjects;
+    ChunkCulling culling;
 
     void CreateViewport(const Window &window);
     void CreateDeviceAndSwapchain(const Window &window);
