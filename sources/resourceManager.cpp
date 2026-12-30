@@ -625,3 +625,13 @@ void ResourceManager::BuildImGuiWidgets()
 {
     this->memoryVisualizer.BuildMemoryLayoutWidget();
 }
+
+void ResourceManager::PushSample()
+{
+    this->memoryVisualizer.PushUsageSample(0); //<- does not work right now
+}
+
+void ResourceManager::DrawHistogram()
+{
+    this->memoryVisualizer.DrawUsageHistogram(this->dataPool.GetMemorySize());
+}

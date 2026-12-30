@@ -168,6 +168,7 @@ void PoolAllocator::Clear()
 
     this->chunkSize = 0;
     this->chunkCount = 0;
+    this->usedspace = 0;
 
 #ifdef MULTITHREAD_SUPPORT
     this->poolAllocatorLock.unlock();

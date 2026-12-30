@@ -36,6 +36,8 @@ private:
 
     const static unsigned int defaultChunkSize = 64;
 
+    int usedspace = 0;
+
 #ifdef MULTITHREAD_SUPPORT
     std::mutex poolAllocatorLock;
 #endif
