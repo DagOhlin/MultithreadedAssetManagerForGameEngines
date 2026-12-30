@@ -16,10 +16,10 @@ void Transform::UpdateBuffer(ID3D11DeviceContext *context)
 
 Transform::WorldMatrixContainer Transform::GetWorldMatrix()
 {
-    //If nothing changed, then return cached matrices
-    if(this->position == this->oldPosition &&
-       this->rotation == this->oldRotation &&
-       this->scale == this->oldScale)
+    // If nothing changed, then return cached matrices
+    if (this->position == this->oldPosition &&
+        this->rotation == this->oldRotation &&
+        this->scale == this->oldScale)
     {
         return this->matrices;
     }
@@ -32,7 +32,9 @@ Transform::WorldMatrixContainer Transform::GetWorldMatrix()
     // Create the scaling, rotation, and translation matrices
     static float rotation = 0;
     DirectX::XMMATRIX scaleMatrix = DirectX::XMMatrixScalingFromVector(DirectX::XMVectorSet(this->scale.x, this->scale.y, this->scale.z, 0.0));
-    DirectX::XMMATRIX rotationMatrix = DirectX::XMMatrixRotationQuaternion(DirectX::XMQuaternionRotationRollPitchYaw(this->rotation.x, this->rotation.y , this->rotation.z));
+    DirectX::XMMATRIX rotationMatrix = DirectX::XMMatrixRotationQuaternion(DirectX::XMQuaternionRotationRollPitchYaw(DirectX::XMConvertToRadians(this->rotation.x),
+                                                                                                                     DirectX::XMConvertToRadians(this->rotation.y),
+                                                                                                                     DirectX::XMConvertToRadians(this->rotation.z)));
     DirectX::XMMATRIX translationMatrix = DirectX::XMMatrixTranslationFromVector(DirectX::XMVectorSet(this->position.x, this->position.y, this->position.z, 0.0));
 
     // Combine the matrices to create the world matrix (scale * rotation * translation)
