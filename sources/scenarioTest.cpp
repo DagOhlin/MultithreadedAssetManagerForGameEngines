@@ -23,6 +23,8 @@ void ScenarioTest::Initialize(ID3D11Device *borrowedDevice)
 
 bool ScenarioTest::UpdateTest(unsigned int frame)
 {
+    //this->testResourceManager.BuildImGuiWidgets();
+
     if (frame == 0)
     {
         std::cout << "================ scenario test begin ================" << std::endl;

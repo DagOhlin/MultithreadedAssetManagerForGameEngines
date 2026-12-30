@@ -24,12 +24,12 @@ void ChunkCulling::Initialize(ID3D11Device *device,
     this->objectPool.Initialize(sizeof(GameObject), gridWidth * gridDepth * objectsPerChunk);
     this->chunks.resize(gridWidth * gridDepth);
 
-    std::mt19937 rng(1234); 
+    std::mt19937 rng(1234);
     std::uniform_real_distribution<float> offset(0.0f, chunkSize);
     std::uniform_int_distribution<size_t> pickMesh(0, meshes.size() - 1);
     std::uniform_int_distribution<size_t> pickTexture(0, textures.size() - 1);
 
-    const float chunkHeight = 10.0f; 
+    const float chunkHeight = 10.0f;
 
     for (unsigned int z = 0; z < gridDepth; z++)
     {
@@ -45,7 +45,7 @@ void ChunkCulling::Initialize(ID3D11Device *device,
 
             for (unsigned int i = 0; i < objectsPerChunk; i++)
             {
-                void *memory = this->objectPool.Allocate();
+                void *memory = this->objectPool.Allocate(sizeof(GameObject));
                 if (!memory)
                     throw std::runtime_error("Object pool is full");
 
@@ -62,6 +62,35 @@ void ChunkCulling::Initialize(ID3D11Device *device,
                 chunk.objects.push_back(object);
             }
         }
+    }
+}
+
+void ChunkCulling::InitializeCircle(ID3D11Device *device,
+                                    const std::vector<GEGUID> &meshes,
+                                    const std::vector<GEGUID> &textures,
+                                    Vector3 center, float radius)
+{
+    this->objectPool.Initialize(sizeof(GameObject), textures.size());
+    this->chunks.resize(textures.size());
+
+    std::mt19937 rng(1234);
+    std::uniform_int_distribution<size_t> pickMesh(0, meshes.size() - 1);
+
+    for (size_t i = 0; i < textures.size(); i++)
+    {
+        float angle = XM_2PI * i / textures.size();
+
+        GameObject *object = new (this->objectPool.Allocate(sizeof(GameObject))) GameObject;
+        object->mesh = meshes[pickMesh(rng)];
+        object->texture = textures[i];
+        object->transform.position = Vector3(center.x + std::sin(angle) * radius,
+                                             center.y,
+                                             center.z + std::cos(angle) * radius);
+        object->transform.InitializeBuffer(device);
+
+        Vector3 pos = object->transform.position;
+        this->chunks[i].bounds = BoundingBox(XMFLOAT3(pos.x, pos.y, pos.z), XMFLOAT3(2, 2, 2));
+        this->chunks[i].objects.push_back(object);
     }
 }
 

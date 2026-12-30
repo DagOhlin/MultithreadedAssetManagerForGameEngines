@@ -33,7 +33,7 @@ void Game::Run()
     renderer.Initialize(window);
 
     this->imguiManager.InitalizeImgui(window.GetHWND(), renderer.GetDevice(), renderer.getContext(), window);
-    resourceManager.Initialize(renderer.GetDevice(), false);
+    resourceManager.Initialize(renderer.GetDevice(), false, 10);
     resourceManager.runPackager();
     AudioManager audioManager;
     audioManager.Initialize();
@@ -54,6 +54,7 @@ void Game::Run()
     while (running)
     {
         this->imguiManager.imguiAtFrameStart();
+        resourceManager.PushSample();
         
         running = window.HandleEvents();
         ShowFpsWindow();
@@ -61,6 +62,8 @@ void Game::Run()
 
         music1->UpdateBufferStream();
         renderer.Render();
+        resourceManager.BuildImGuiWidgets();
+        resourceManager.DrawHistogram();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 

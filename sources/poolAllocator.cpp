@@ -76,7 +76,19 @@ void *PoolAllocator::Allocate(unsigned int size)
     this->poolAllocatorLock.unlock();
 #endif
 
-    return this->Allocate();
+    void *returnValue = this->Allocate();
+    if (trackMemory)
+    {
+#ifdef MULTITHREAD_SUPPORT
+        this->poolAllocatorLock.lock();
+#endif
+        this->memorySize[returnValue] = size;
+#ifdef MULTITHREAD_SUPPORT
+        this->poolAllocatorLock.unlock();
+#endif
+    }
+
+    return returnValue;
 }
 
 void *PoolAllocator::Allocate()
@@ -143,6 +155,11 @@ void PoolAllocator::Free(void *pointer)
 
     // This might change the order of allocations
     // but it doesn't matter as long as we only ever return one block
+    if (trackMemory)
+    {
+        this->memorySize[pointer] = 0;
+    }
+
     FreeChunk *freed = (FreeChunk *)pointer;
     freed->next = this->nextFreeChunk;
     this->nextFreeChunk = freed;
@@ -168,11 +185,45 @@ void PoolAllocator::Clear()
 
     this->chunkSize = 0;
     this->chunkCount = 0;
+    this->usedspace = 0;
+
+    if (trackMemory)
+    {
+        this->memorySize.clear();
+    }
 
 #ifdef MULTITHREAD_SUPPORT
     this->poolAllocatorLock.unlock();
 #endif
 }
+
+//------ONLY-USED-FOR-POOL-VISUALIZATION------
+uint64_t PoolAllocator::GetMemorySize()
+{
+    return (uint64_t)(this->chunkCount * this->chunkSize);
+}
+
+uint64_t PoolAllocator::GetMemoryStartAsInt()
+{
+    return (uint64_t)this->memory;
+}
+uint64_t PoolAllocator::GetAllocatedMemorySize()
+{
+    if (!trackMemory)
+    {
+        std::cerr << "ERROR: not tracking memory" << std::endl;
+        return 0;
+    }
+
+    uint64_t total = 0;
+    for (auto &kv : this->memorySize)
+    {
+        total += kv.second;
+    }
+
+    return total;
+}
+//---------------------------------------------
 
 void PoolAllocator::SetupLinkedList()
 {
