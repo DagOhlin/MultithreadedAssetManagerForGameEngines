@@ -29,14 +29,21 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
 
     if(type == 0) //Texture
     {
-        rectangle.color = ImColor((int)(255 * this->textureColourScaler), 0, 0, 255);
+        rectangle.color = ImColor(255, 0, 0, 255);
 
         this->textureColourScaler -= 0.2f;
         if(this->textureColourScaler < 0.4f) this->meshColourScaler = 1.0f;
     }
-    else if(type == 1) //Mesh
+    else if(type == 1) //Vertices
     {
-        rectangle.color = ImColor((int)(255 * this->meshColourScaler), 0, 0, 255);
+        rectangle.color = ImColor(0, 255, 0, 255);
+
+        this->meshColourScaler -= 0.2f;
+        if(this->meshColourScaler < 0.4f) this->meshColourScaler = 1.0f;
+    }
+    else if(type == 2) //Indices
+    {
+        rectangle.color = ImColor(0, 0, 255, 255);
 
         this->meshColourScaler -= 0.2f;
         if(this->meshColourScaler < 0.4f) this->meshColourScaler = 1.0f;

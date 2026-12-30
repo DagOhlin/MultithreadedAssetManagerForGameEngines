@@ -151,7 +151,8 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     meshLibrary[guid] = mesh;
 
     //Only for visualizing the memory layout
-    //this->memoryVisualizer.AddBlock((uint64_t)texture->textureData, (uint64_t)size, BlockType::TEXTURE);
+    this->memoryVisualizer.AddBlock((uint64_t)mesh->vertices, (uint64_t)(mesh->vertexCount * sizeof(Vertex)), 1);
+    this->memoryVisualizer.AddBlock((uint64_t)mesh->indices, (uint64_t)(mesh->indexCount * sizeof(uint32_t)), 2);
 
     return mesh;
 }
