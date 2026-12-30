@@ -504,6 +504,13 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
     switch (type)
     {
     case AssetType::MESH:
+    {
+        uint64_t vertexStart = (uint64_t)this->meshLibrary.at(guid)->vertices;
+        this->memoryVisualizer.RemoveBlock(vertexStart);
+
+        uint64_t indexStart = (uint64_t)this->meshLibrary.at(guid)->indices;
+        this->memoryVisualizer.RemoveBlock(indexStart);
+
         this->dataPool.Free(this->meshLibrary.at(guid)->vertices);
         this->dataPool.Free(this->meshLibrary.at(guid)->indices);
 
@@ -511,14 +518,22 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
         this->assetPool.Free(this->meshLibrary.at(guid));
         this->meshLibrary.erase(this->meshLibrary.find(guid));
         break;
+    }
     case AssetType::TEXTURE:
+    {
+        uint64_t textureStart = (uint64_t)this->textureLibrary.at(guid)->textureData;
+        this->memoryVisualizer.RemoveBlock(textureStart);
+
         this->dataPool.Free(this->textureLibrary.at(guid)->textureData);
 
         this->textureLibrary.at(guid)->~Texture();
         this->assetPool.Free(this->textureLibrary.at(guid));
         this->textureLibrary.erase(this->textureLibrary.find(guid));
         break;
+    }
     case AssetType::AUDIO:
+    {
+    }
     default:
         throw std::runtime_error("Don't know how to remove this type");
     }

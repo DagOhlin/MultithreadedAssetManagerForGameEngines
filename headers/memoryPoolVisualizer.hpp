@@ -8,6 +8,7 @@
 
 struct MemRectangle
 {
+    uint64_t rawMemoryPosition = 0;
     ImVec2 position = {};
     ImVec2 size = {1, 1};
     ImColor color = {255, 0, 0, 255};
@@ -21,6 +22,7 @@ public:
 
     void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize);
     void AddBlock(uint64_t start, uint64_t size, int type);
+    void RemoveBlock(uint64_t start);
     void BuildMemoryLayoutWidget();
 
     std::vector<MemRectangle> memoryLayoutRectangles;

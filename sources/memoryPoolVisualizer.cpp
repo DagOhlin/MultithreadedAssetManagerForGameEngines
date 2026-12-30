@@ -22,6 +22,7 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
 
     //Sizes and positions are percentages of the whole rectangle
     MemRectangle rectangle;
+    rectangle.rawMemoryPosition = start;
     rectangle.position.x = alphaPos;
     rectangle.position.y = 1;
     rectangle.size.x = alphaSize;
@@ -55,6 +56,19 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
 
     
     this->memoryLayoutRectangles.push_back(rectangle);
+}
+
+void MemoryPoolVisualizer::RemoveBlock(uint64_t start)
+{
+    for (int i = 0; i < this->memoryLayoutRectangles.size(); i++)
+    {
+        if(start == this->memoryLayoutRectangles[i].rawMemoryPosition)
+        {
+            this->memoryLayoutRectangles.erase(this->memoryLayoutRectangles.begin() + i);
+            return;
+        }
+    }
+    
 }
 
 void MemoryPoolVisualizer::BuildMemoryLayoutWidget()
