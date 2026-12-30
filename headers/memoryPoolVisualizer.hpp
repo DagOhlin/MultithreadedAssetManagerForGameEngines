@@ -1,5 +1,6 @@
 #pragma once
 
+#include <iostream>
 #include <vector>
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
@@ -20,7 +21,7 @@ public:
 
     void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize);
     void AddBlock(uint64_t start, uint64_t size, int type);
-    void PushRectangles();
+    void BuildMemoryLayoutWidget();
 
     std::vector<MemRectangle> memoryLayoutRectangles;
 
@@ -28,4 +29,7 @@ private:
     uint64_t actualMemoryStart = 0;
     uint64_t actualMemorySize = 0;
     MemRectangle layoutBaseBlock;
+
+    float textureColourScaler = 1.0f;
+    float meshColourScaler = 1.0f;
 };

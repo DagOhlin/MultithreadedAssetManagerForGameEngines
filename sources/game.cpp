@@ -34,7 +34,7 @@ void Game::Run()
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
     // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
 
-    music1->Play();
+    //music1->Play();
     // music2->Play();
     // music3->Play();
 
@@ -47,9 +47,9 @@ void Game::Run()
 
         tests.UpdateTests();
 
-        music1->UpdateBufferStream();
+       // music1->UpdateBufferStream();
         renderer.Render();
-        resourceManager.ImGuiPushMemoryLayoutRectangles();
+        resourceManager.BuildImGuiWidgets();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 

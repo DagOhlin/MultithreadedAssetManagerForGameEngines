@@ -4,7 +4,7 @@ void MemoryPoolVisualizer::InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 p
 {
     this->layoutBaseBlock.position = pixelPosition;
     this->layoutBaseBlock.size = pixelSize;
-    this->layoutBaseBlock.color = ImColor(20, 20, 20, 255); //grey ish
+    this->layoutBaseBlock.color = ImColor(180, 180, 200, 255); //grey ish
 
     this->actualMemoryStart = memoryStart;
     this->actualMemorySize = memorySize;
@@ -12,25 +12,34 @@ void MemoryPoolVisualizer::InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 p
 
 void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
 {
-    float alphaPos = (start - this->actualMemoryStart) / this->actualMemorySize;
-    float alphaSize = size / this->actualMemorySize;
-    float xPixelPosition = this->layoutBaseBlock.position.x + (this->layoutBaseBlock.position.x + 
-        this->layoutBaseBlock.size.x - this->layoutBaseBlock.position.x) * alphaPos;
-    float xPixelSize = alphaSize * this->layoutBaseBlock.size.x;
+    float alphaPos = (double)(start - this->actualMemoryStart) / (double)this->actualMemorySize;
+    float alphaSize = (double)size / (double)this->actualMemorySize;
 
+    // std::cout << "Actual memory start: " << this->actualMemoryStart << std::endl;
+    // std::cout << "allocation start: " << start << std::endl;
+    // std::cout << "---------------------------------------------------------------------" << std::endl;
+
+
+    //Sizes and positions are percentages of the whole rectangle
     MemRectangle rectangle;
-    rectangle.position.x = xPixelPosition;
-    rectangle.position.y = this->layoutBaseBlock.position.y;
-    rectangle.size.x = xPixelSize;
-    rectangle.size.y = this->layoutBaseBlock.size.y;
+    rectangle.position.x = alphaPos;
+    rectangle.position.y = 1;
+    rectangle.size.x = alphaSize;
+    rectangle.size.y = 1;
 
     if(type == 0) //Texture
     {
-        rectangle.color = ImColor(240, 10, 20, 255);
+        rectangle.color = ImColor((int)(255 * this->textureColourScaler), 0, 0, 255);
+
+        this->textureColourScaler -= 0.2f;
+        if(this->textureColourScaler < 0.4f) this->meshColourScaler = 1.0f;
     }
     else if(type == 1) //Mesh
     {
-        rectangle.color = ImColor(20, 240, 10, 255);
+        rectangle.color = ImColor((int)(255 * this->meshColourScaler), 0, 0, 255);
+
+        this->meshColourScaler -= 0.2f;
+        if(this->meshColourScaler < 0.4f) this->meshColourScaler = 1.0f;
     }
     else
     {
@@ -41,21 +50,34 @@ void MemoryPoolVisualizer::AddBlock(uint64_t start, uint64_t size, int type)
     this->memoryLayoutRectangles.push_back(rectangle);
 }
 
-void MemoryPoolVisualizer::PushRectangles()
+void MemoryPoolVisualizer::BuildMemoryLayoutWidget()
 {
+    ImVec2 origin = ImGui::GetCursorScreenPos();
+    ImVec2 avail  = ImGui::GetContentRegionAvail();
+
     //Add base rectangle for memory layout view
+    ImVec2 minPos;
+    minPos.x = this->layoutBaseBlock.position.x + origin.x;
+    minPos.y = this->layoutBaseBlock.position.y + origin.y;
+
     ImVec2 maxPos;
-    maxPos.x = this->layoutBaseBlock.position.x + this->layoutBaseBlock.size.x;
-    maxPos.y = this->layoutBaseBlock.position.y + this->layoutBaseBlock.size.y;
-    ImGui::GetWindowDrawList()->AddRectFilled(this->layoutBaseBlock.position, maxPos, this->layoutBaseBlock.color);
+    maxPos.x = minPos.x + this->layoutBaseBlock.size.x;
+    maxPos.y = minPos.y + this->layoutBaseBlock.size.y;
+
+    ImGui::GetWindowDrawList()->AddRectFilled(minPos, maxPos, this->layoutBaseBlock.color);
 
     //Add rectangles for memory blocks inside memory layout view
     for (int i = 0; i < this->memoryLayoutRectangles.size(); i++)
     {
-        maxPos.x = this->memoryLayoutRectangles[i].position.x + this->memoryLayoutRectangles[i].size.x;
-        maxPos.y = this->memoryLayoutRectangles[i].position.y + this->memoryLayoutRectangles[i].size.y;
-        ImGui::GetWindowDrawList()->AddRectFilled(this->memoryLayoutRectangles[i].position, maxPos,
-             this->memoryLayoutRectangles[i].color);
+        minPos.x = origin.x + this->layoutBaseBlock.position.x
+         + this->memoryLayoutRectangles[i].position.x * this->layoutBaseBlock.size.x;
+
+        minPos.y = origin.y + this->layoutBaseBlock.position.y;
+
+        maxPos.x = minPos.x + this->memoryLayoutRectangles[i].size.x * this->layoutBaseBlock.size.x;
+        maxPos.y = minPos.y + this->memoryLayoutRectangles[i].position.y * this->layoutBaseBlock.size.y;
+
+        ImGui::GetWindowDrawList()->AddRectFilled(minPos, maxPos, this->memoryLayoutRectangles[i].color);
     }
     
 }

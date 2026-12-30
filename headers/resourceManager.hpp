@@ -53,7 +53,7 @@ public:
 
     void AgeResources();
     std::string GetAssetDisplayName(GEGUID guid);
-    void ImGuiPushMemoryLayoutRectangles();
+    void BuildImGuiWidgets();
 
     // no, this doesn't load the music file, only a "manager" for streaming from that specific file
     MusicTrack *LoadMusicTrack(GEGUID guid);

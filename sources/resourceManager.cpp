@@ -20,7 +20,7 @@ void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexL
     this->useMutexLocks = enableMutexLocks;
 
     //Only for visualizing memory layout
-    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(200, 200), ImVec2(500, 200), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize());
+    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(10, 10), ImVec2(650, 150), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize());
 }
 
 void ResourceManager::ShutDown()
@@ -605,7 +605,7 @@ std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
 }
 
 //Only for visualizing the memory layout
-void ResourceManager::ImGuiPushMemoryLayoutRectangles()
+void ResourceManager::BuildImGuiWidgets()
 {
-    this->memoryVisualizer.PushRectangles();
+    this->memoryVisualizer.BuildMemoryLayoutWidget();
 }
