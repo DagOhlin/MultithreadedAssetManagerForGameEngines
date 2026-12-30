@@ -75,6 +75,7 @@ private:
     ObjLoader objLoader;
     TextureLoader textureLoader;
     MemoryPoolVisualizer memoryVisualizer;
+    float timeReset = 1;
 
     bool useMutexLocks;
     std::mutex managerMutex;

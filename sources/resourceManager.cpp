@@ -628,7 +628,13 @@ void ResourceManager::BuildImGuiWidgets()
 
 void ResourceManager::PushSample()
 {
-    this->memoryVisualizer.PushUsageSample(this->dataPool.GetAllocatedMemorySize());
+    float deltaTime = 1 / ImGui::GetIO().Framerate;
+    if(this->timeReset <= 0)
+    {
+        this->memoryVisualizer.PushUsageSample(this->dataPool.GetAllocatedMemorySize());
+        this->timeReset = 1;
+    }
+    this->timeReset = this->timeReset - deltaTime;
 }
 
 void ResourceManager::DrawHistogram()
