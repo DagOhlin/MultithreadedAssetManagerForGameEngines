@@ -32,7 +32,13 @@ public:
                     const std::vector<GEGUID> &textures,
                     unsigned int gridWidth, unsigned int gridDepth,
                     float chunkSize, unsigned int objectsPerChunk);
-	void ShutDown();
+    
+    void InitializeCircle(ID3D11Device *device,
+                      const std::vector<GEGUID> &meshes,
+                      const std::vector<GEGUID> &textures,
+                      Vector3 center, float radius);
+	
+    void ShutDown();
 
     std::vector<GameObject *> GetGameObjectsInView(const DirectX::BoundingFrustum &frustum);
 
