@@ -18,6 +18,9 @@ void ResourceManager::Initialize(ID3D11Device *borrowedDevice, bool enableMutexL
     
     this->readAndLogAllPackages();
     this->useMutexLocks = enableMutexLocks;
+
+    //Only for visualizing memory layout
+    this->memoryVisualizer.InitializeMemoryLayout(ImVec2(10, 10), ImVec2(650, 150), this->dataPool.GetMemoryStartAsInt(), this->dataPool.GetMemorySize());
 }
 
 void ResourceManager::ShutDown()
@@ -86,6 +89,10 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
     this->dataPool.Free(rawAssetData);
 
     textureLibrary[guid] = texture;
+
+    //Only for visualizing the memory layout. ONLY TEST FOR NOW
+    this->memoryVisualizer.AddBlock((uint64_t)texture->textureData, (uint64_t)size, 0);
+
     return texture;
 }
 
@@ -142,6 +149,10 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
     this->dataPool.Free(rawAssetData);
 
     meshLibrary[guid] = mesh;
+
+    //Only for visualizing the memory layout
+    this->memoryVisualizer.AddBlock((uint64_t)mesh->vertices, (uint64_t)(mesh->vertexCount * sizeof(Vertex)), 1);
+    this->memoryVisualizer.AddBlock((uint64_t)mesh->indices, (uint64_t)(mesh->indexCount * sizeof(uint32_t)), 2);
 
     return mesh;
 }
@@ -493,6 +504,13 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
     switch (type)
     {
     case AssetType::MESH:
+    {
+        uint64_t vertexStart = (uint64_t)this->meshLibrary.at(guid)->vertices;
+        this->memoryVisualizer.RemoveBlock(vertexStart);
+
+        uint64_t indexStart = (uint64_t)this->meshLibrary.at(guid)->indices;
+        this->memoryVisualizer.RemoveBlock(indexStart);
+
         this->dataPool.Free(this->meshLibrary.at(guid)->vertices);
         this->dataPool.Free(this->meshLibrary.at(guid)->indices);
 
@@ -500,14 +518,22 @@ void ResourceManager::RemoveAssetFromMemory(GEGUID guid)
         this->assetPool.Free(this->meshLibrary.at(guid));
         this->meshLibrary.erase(this->meshLibrary.find(guid));
         break;
+    }
     case AssetType::TEXTURE:
+    {
+        uint64_t textureStart = (uint64_t)this->textureLibrary.at(guid)->textureData;
+        this->memoryVisualizer.RemoveBlock(textureStart);
+
         this->dataPool.Free(this->textureLibrary.at(guid)->textureData);
 
         this->textureLibrary.at(guid)->~Texture();
         this->assetPool.Free(this->textureLibrary.at(guid));
         this->textureLibrary.erase(this->textureLibrary.find(guid));
         break;
+    }
     case AssetType::AUDIO:
+    {
+    }
     default:
         throw std::runtime_error("Don't know how to remove this type");
     }
@@ -592,4 +618,10 @@ std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
     {
         throw std::runtime_error("Invalid GUID");
     }
+}
+
+//Only for visualizing the memory layout
+void ResourceManager::BuildImGuiWidgets()
+{
+    this->memoryVisualizer.BuildMemoryLayoutWidget();
 }

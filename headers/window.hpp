@@ -4,6 +4,10 @@
 #include <d3d11.h>
 #include <SDL3/SDL.h>
 
+//This is only needed for handing over the input event to imgui so its window
+//isn't burned into the actual game window permanently
+#include "imgui_impl_sdl3.h"
+
 #include "common.hpp"
 #include <memory>
 

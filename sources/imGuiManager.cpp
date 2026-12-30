@@ -22,6 +22,8 @@ void ImguiManager::InitalizeImgui(HWND hwnd, ID3D11Device* device, ID3D11DeviceC
 	
     ImGui_ImplSDL3_InitForD3D(windowRef.getSDLWindow());
 	ImGui_ImplDX11_Init(device, immediateContext);
+
+	ImGui::SetNextWindowSize(ImVec2(400, 250));
 }
 
 void ImguiManager::imguiAtFrameStart() {
@@ -31,9 +33,17 @@ void ImguiManager::imguiAtFrameStart() {
     ImGui_ImplSDL3_NewFrame();
 	ImGui::NewFrame();
 	//ImGui::ShowDemoWindow(); // Show demo window! :)
+
+	ImGui::SetNextWindowSize(ImVec2(700, 300));
+
+	bool isOn = true;
+	ImGui::Begin("Memory Visualization", &isOn);
+	//ImGuiWindowFlags_AlwaysHorizontalScrollbar
 }
 
 void ImguiManager::imguiAtFrameEnd() {
+	ImGui::End();
+
 	// Rendering
 // (Your code clears your framebuffer, renders your other stuff etc.)
 	ImGui::Render();

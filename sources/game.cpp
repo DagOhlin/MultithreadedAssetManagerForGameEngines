@@ -11,6 +11,17 @@
 #include "audioManager.hpp"
 #include "tests.hpp"
 
+//jsut for printing fps
+static void ShowFpsWindow()
+{
+    float fps = ImGui::GetIO().Framerate;
+
+    ImGui::SetNextWindowPos(ImVec2(10, 10), ImGuiCond_FirstUseEver);
+    ImGui::Begin("FPS", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+    ImGui::Text("%.0f fps (%.2f ms)", fps, fps > 0.0f ? 1000.0f / fps : 0.0f);
+    ImGui::End();
+}
+
 void Game::Run()
 {
     // auto filepath = (std::filesystem::path(PACKAGE_DIR) / "test.zip").string();
@@ -34,7 +45,7 @@ void Game::Run()
     // MusicTrack* music2 = resourceManager.LoadMusicTrack(musicPath2);
     // MusicTrack* music3 = resourceManager.LoadMusicTrack(musicPath3);
 
-    music1->Play();
+    //music1->Play();
     // music2->Play();
     // music3->Play();
 
@@ -43,12 +54,14 @@ void Game::Run()
     while (running)
     {
         this->imguiManager.imguiAtFrameStart();
+        
         running = window.HandleEvents();
-
+        ShowFpsWindow();
         tests.UpdateTests();
 
-        music1->UpdateBufferStream();
+       // music1->UpdateBufferStream();
         renderer.Render();
+        resourceManager.BuildImGuiWidgets();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 

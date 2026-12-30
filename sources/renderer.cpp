@@ -19,28 +19,18 @@ void Renderer::Initialize(const Window &window)
     CreateSampler();
 
     CreateCamera();
-    this->gameObjects.emplace_back();
-    this->gameObjects.back().mesh = 6333907837073342634;
-    this->gameObjects.back().texture = 11215322672202796301;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
-    this->gameObjects.back().transform.rotation.y = std::numbers::pi;
-    this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
 
-    this->gameObjects.emplace_back();
-    this->gameObjects.back().mesh = 1508608331571731836;
-    this->gameObjects.back().texture = 16737321093888234713;
-    this->gameObjects.back().transform.position.x = 5;
-    this->gameObjects.back().transform.rotation.y = std::numbers::pi / 2;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
-    this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
+    std::vector<GEGUID> meshes = {1508608331571731836, 13818003764664554658, 4706993707345041345, 6333907837073342634};
 
-    this->gameObjects.emplace_back();
-    this->gameObjects.back().mesh = 13818003764664554658;
-    this->gameObjects.back().texture = 16737321093888234713;
-    this->gameObjects.back().transform.position.x = -5;
-    this->gameObjects.back().transform.scale = Vector3(2, 2, 2);
-    this->gameObjects.back().transform.rotation.y = std::numbers::pi / 2;
-    this->gameObjects.back().transform.InitializeBuffer(this->device.Get());
+    std::vector<GEGUID> textures = {
+        3102071697734736315, 8905652361465203635, 16737321093888234713, 18120164029973315892, 4666608170183272051,
+        14294750221806821987, 15911658686308147507, 3491568270567715028, 2539752131781512585, 962124607959776247,
+        11215322672202796301};
+
+    this->culling.Initialize(this->device.Get(), meshes, textures, 16, 16, 32, 10);
+    this->camera.transform.position = Vector3(32 * 8, 0, 32 * 8);
+    this->topDownCamera.transform.position = Vector3(32 * 8, 350, 32 * 8);
+    this->topDownCamera.transform.rotation = Vector3(90, 0, 0);
 }
 
 void Renderer::Shutdown()
@@ -49,6 +39,8 @@ void Renderer::Shutdown()
 
     this->vertexShader.Shutdown();
     this->pixelShader.Shutdown();
+
+    this->culling.ShutDown();
 }
 
 void Renderer::Render()
@@ -81,21 +73,25 @@ void Renderer::Render()
     this->immediateContext->IASetInputLayout(this->inputLayout.GetInputLayout());
     this->immediateContext->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
+    // Rotate camera
+    this->camera.transform.rotation.y += 0.1;
+
     // Bind camera
-    auto cameraMatrix = this->camera.GetCameraMatrix();
+    Camera mainCamera = this->topDown ? this->topDownCamera : this->camera;
+    auto cameraMatrix = mainCamera.GetCameraMatrix();
     this->cameraBuffer.UpdateBuffer(this->immediateContext.Get(), &cameraMatrix);
     ID3D11Buffer *buffer = this->cameraBuffer.GetBuffer();
     this->immediateContext->VSSetConstantBuffers(0, 1, &buffer);
 
-    for (auto &gameObject : this->gameObjects)
+    for (auto &gameObject : this->culling.GetGameObjectsInView(this->camera.GetCameraFrustum()))
     {
         // Bind texture
-        Texture *texture = resourceManager.LoadTexture(gameObject.texture);
+        Texture *texture = resourceManager.LoadTexture(gameObject->texture);
         ID3D11ShaderResourceView *srv = texture->GetShaderResourceView();
         this->immediateContext->PSSetShaderResources(0, 1, &srv);
 
         // Bind mesh
-        Mesh *mesh = resourceManager.LoadMesh(gameObject.mesh);
+        Mesh *mesh = resourceManager.LoadMesh(gameObject->mesh);
         auto &vb = mesh->GetVertexBuffer();
         UINT stride = vb.GetVertexSize();
         ID3D11Buffer *vBuff = vb.GetBuffer();
@@ -105,9 +101,8 @@ void Renderer::Render()
         this->immediateContext->IASetIndexBuffer(mesh->GetIndexBuffer().GetBuffer(), DXGI_FORMAT_R32_UINT, 0);
 
         // Bind world matrix
-        gameObject.transform.rotation.y += 0.01;
-        gameObject.transform.UpdateBuffer(this->immediateContext.Get());
-        auto &wmBuffer = gameObject.transform.GetWorldMatrixBuffer();
+        gameObject->transform.UpdateBuffer(this->immediateContext.Get());
+        auto &wmBuffer = gameObject->transform.GetWorldMatrixBuffer();
         ID3D11Buffer *wmbuffer = wmBuffer.GetBuffer();
         this->immediateContext->VSSetConstantBuffers(1, 1, &wmbuffer);
 
@@ -238,8 +233,6 @@ void Renderer::LoadShaders()
 
 void Renderer::CreateCamera()
 {
-    this->camera.transform.position.z = -5.0f;
-
     auto cameraMatrix = this->camera.GetCameraMatrix();
     this->cameraBuffer.Initialize(this->device.Get(), sizeof(Camera::CameraMatrixContainer), &cameraMatrix, D3D11_USAGE_DYNAMIC, D3D11_CPU_ACCESS_WRITE);
 }

@@ -1,21 +1,17 @@
 #pragma once
 
+#include <iostream>
 #include <vector>
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_dx11.h"
 
-enum BlockType
-{
-    TEXTURE,
-    MESH
-};
-
 struct MemRectangle
 {
+    uint64_t rawMemoryPosition = 0;
     ImVec2 position = {};
     ImVec2 size = {1, 1};
-    ImVec2 color = {255, 0}; //only r and b
+    ImColor color = {255, 0, 0, 255};
 };
 
 class MemoryPoolVisualizer
@@ -24,8 +20,10 @@ public:
     MemoryPoolVisualizer() = default;
     ~MemoryPoolVisualizer() = default;
 
-    void AddBlock(int start, int size, BlockType type);
-    void AddBaseContent();
+    void InitializeMemoryLayout(ImVec2 pixelPosition, ImVec2 pixelSize, uint64_t memoryStart, uint64_t memorySize);
+    void AddBlock(uint64_t start, uint64_t size, int type);
+    void RemoveBlock(uint64_t start);
+    void BuildMemoryLayoutWidget();
 
     // Call once per frame with the pool's current usage
     void PushUsageSample(float usedBytes);
@@ -39,4 +37,9 @@ private:
     MemRectangle layoutBaseBlock;
     float usageHistory[HISTORYSIZE] = {};
     int   historyOffset = 0; // index that the NEXT sample will be written to (= oldest sample)
+    uint64_t actualMemoryStart = 0;
+    uint64_t actualMemorySize = 0;
+
+    float textureColourScaler = 1.0f;
+    float meshColourScaler = 1.0f;
 };
