@@ -90,7 +90,7 @@ Texture *ResourceManager::LoadTexture(GEGUID guid)
 
     textureLibrary[guid] = texture;
 
-    //Only for visualizing the memory layout. ONLY TEST FOR NOW
+    // Only for visualizing the memory layout. ONLY TEST FOR NOW
     this->memoryVisualizer.AddBlock((uint64_t)texture->textureData, (uint64_t)size, 0);
 
     return texture;
@@ -150,7 +150,7 @@ Mesh *ResourceManager::LoadMesh(GEGUID guid)
 
     meshLibrary[guid] = mesh;
 
-    //Only for visualizing the memory layout
+    // Only for visualizing the memory layout
     this->memoryVisualizer.AddBlock((uint64_t)mesh->vertices, (uint64_t)(mesh->vertexCount * sizeof(Vertex)), 1);
     this->memoryVisualizer.AddBlock((uint64_t)mesh->indices, (uint64_t)(mesh->indexCount * sizeof(uint32_t)), 2);
 
@@ -620,8 +620,29 @@ std::string ResourceManager::GetAssetDisplayName(GEGUID guid)
     }
 }
 
-//Only for visualizing the memory layout
+// Only for visualizing the memory layout
 void ResourceManager::BuildImGuiWidgets()
 {
     this->memoryVisualizer.BuildMemoryLayoutWidget();
+}
+
+void ResourceManager::PushSample()
+{
+    this->memoryVisualizer.PushUsageSample(this->dataPool.GetAllocatedMemorySize());
+}
+
+void ResourceManager::DrawHistogram()
+{
+    // Quick fix?
+    static uint64_t max = this->dataPool.GetAllocatedMemorySize();
+    uint64_t newSize = this->dataPool.GetAllocatedMemorySize();
+    if (newSize > max)
+    {
+        max = newSize;
+    }
+
+    this->memoryVisualizer.DrawUsageHistogram(max);
+
+    // old
+    // this->memoryVisualizer.DrawUsageHistogram(this->dataPool.GetMemorySize());
 }

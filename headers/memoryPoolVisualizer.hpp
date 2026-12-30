@@ -25,9 +25,18 @@ public:
     void RemoveBlock(uint64_t start);
     void BuildMemoryLayoutWidget();
 
+    // Call once per frame with the pool's current usage
+    void PushUsageSample(float usedBytes);
+    void DrawUsageHistogram(float capacityBytes);
+
     std::vector<MemRectangle> memoryLayoutRectangles;
 
 private:
+    static constexpr int HISTORYSIZE = 10;
+
+    MemRectangle layoutBaseBlock;
+    float usageHistory[HISTORYSIZE] = {0,0,0,0,0,0,0,0,0,0};
+    int   historyOffset = 0; // index that the NEXT sample will be written to (= oldest sample)
     uint64_t actualMemoryStart = 0;
     uint64_t actualMemorySize = 0;
     uint64_t memoryBlockSize = 0;

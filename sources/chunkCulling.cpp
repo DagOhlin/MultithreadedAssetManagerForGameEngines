@@ -24,12 +24,12 @@ void ChunkCulling::Initialize(ID3D11Device *device,
     this->objectPool.Initialize(sizeof(GameObject), gridWidth * gridDepth * objectsPerChunk);
     this->chunks.resize(gridWidth * gridDepth);
 
-    std::mt19937 rng(1234); 
+    std::mt19937 rng(1234);
     std::uniform_real_distribution<float> offset(0.0f, chunkSize);
     std::uniform_int_distribution<size_t> pickMesh(0, meshes.size() - 1);
     std::uniform_int_distribution<size_t> pickTexture(0, textures.size() - 1);
 
-    const float chunkHeight = 10.0f; 
+    const float chunkHeight = 10.0f;
 
     for (unsigned int z = 0; z < gridDepth; z++)
     {
@@ -45,7 +45,7 @@ void ChunkCulling::Initialize(ID3D11Device *device,
 
             for (unsigned int i = 0; i < objectsPerChunk; i++)
             {
-                void *memory = this->objectPool.Allocate();
+                void *memory = this->objectPool.Allocate(sizeof(GameObject));
                 if (!memory)
                     throw std::runtime_error("Object pool is full");
 

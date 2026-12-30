@@ -54,6 +54,7 @@ void Game::Run()
     while (running)
     {
         this->imguiManager.imguiAtFrameStart();
+        resourceManager.PushSample();
         
         running = window.HandleEvents();
         ShowFpsWindow();
@@ -62,6 +63,7 @@ void Game::Run()
        // music1->UpdateBufferStream();
         renderer.Render();
         resourceManager.BuildImGuiWidgets();
+        resourceManager.DrawHistogram();
         this->imguiManager.imguiAtFrameEnd();
         renderer.Present();
 
